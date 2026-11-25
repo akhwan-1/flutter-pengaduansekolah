@@ -1,0 +1,26 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:provider/provider.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'core/supabase_client.dart';
+import 'core/theme.dart';
+import 'core/router/app_router.dart';
+import 'features/auth/auth_provider.dart';
+import 'app.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await dotenv.load(fileName: '.env');
+  await Supabase.initialize(
+    url: SupabaseConfig.url,
+    anonKey: SupabaseConfig.anonKey,
+  );
+  final auth = AuthProvider()..loadProfile();
+  final router = createAppRouter(auth);
+  runApp(
+    ChangeNotifierProvider.value(
+      value: auth,
+      child: App(router: router, themeController: ThemeController.instance),
+    ),
+  );
+}

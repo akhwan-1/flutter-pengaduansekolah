@@ -1,0 +1,3 @@
+# Laporan Evaluasi Singkat
+
+Implementasi aplikasi Pengaduan Sarana Sekolah selesai dengan stack Flutter + Supabase. Fitur siswa (form aduan, histori, status, feedback, progress) dan admin (dashboard, filter, approve/reject, status, progress, feedback, CRUD kategori) tersedia. RLS diterapkan. Build web berhasil. Pengujian manual disarankan: registrasi siswa, login, kirim aduan, review admin, tracking siswa.

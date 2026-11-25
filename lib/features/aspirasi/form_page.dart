@@ -1,0 +1,382 @@
+import 'package:material_ui/material_ui.dart';
+import 'dart:typed_data';
+import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
+import '../../core/supabase_client.dart';
+import '../../core/theme.dart';
+import '../../core/tokens.dart';
+import '../../data/repositories/repositories.dart';
+import '../../data/models/models.dart';
+import '../../shared/widgets/components.dart';
+
+class FormPage extends StatefulWidget {
+  const FormPage({super.key});
+  @override
+  State<FormPage> createState() => _FormPageState();
+}
+
+class _FormPageState extends State<FormPage> {
+  final _repo = SiswaRepository();
+  final _nis = TextEditingController();
+  final _lokasi = TextEditingController();
+  final _ket = TextEditingController();
+  final _solusi = TextEditingController();
+  List<Kategori> _kats = [];
+  int? _selectedKat;
+  bool _saving = false;
+  bool _verifying = false;
+  String? _nama;
+  String? _kelas;
+  String? _nisError;
+  final List<XFile> _images = [];
+  final _picker = ImagePicker();
+  bool _anonymous = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _repo.getKategori().then((v) {
+      if (mounted) setState(() => _kats = v);
+    });
+  }
+
+  @override
+  void dispose() {
+    _nis.dispose();
+    _lokasi.dispose();
+    _ket.dispose();
+    _solusi.dispose();
+    super.dispose();
+  }
+
+  Future<void> _verifyNis() async {
+    final nis = _nis.text.trim();
+    if (nis.isEmpty) return;
+    setState(() { _verifying = true; _nisError = null; _nama = null; _kelas = null; });
+    final siswa = await _repo.verifySiswa(nis);
+    if (!mounted) return;
+    if (siswa == null) {
+      setState(() { _nisError = 'NIS tidak terdaftar'; _verifying = false; });
+    } else {
+      setState(() { _nama = siswa['nama'] as String?; _kelas = siswa['kelas'] as String?; _verifying = false; });
+    }
+  }
+
+  Future<void> _pickImages() async {
+    final picked = await _picker.pickMultiImage(imageQuality: 75);
+    if (picked.isNotEmpty) setState(() => _images.addAll(picked));
+  }
+
+  Future<List<String>> _uploadImages(String nis) async {
+    final urls = <String>[];
+    for (final img in _images) {
+      final bytes = await img.readAsBytes();
+      if (bytes.length > 5 * 1024 * 1024) throw Exception('Ukuran foto maksimal 5MB');
+      final ext = img.name.split('.').last.toLowerCase();
+      if (!['jpg', 'jpeg', 'png', 'webp'].contains(ext)) throw Exception('Format foto tidak didukung');
+      final path = '$nis/${DateTime.now().millisecondsSinceEpoch}_${urls.length}.$ext';
+      await supabase.storage.from('bukti-aspirasi').uploadBinary(path, bytes);
+      final url = supabase.storage.from('bukti-aspirasi').getPublicUrl(path);
+      urls.add(url);
+    }
+    return urls;
+  }
+
+  Future<void> _submit() async {
+    final nis = _nis.text.trim();
+    if (!_anonymous && _nama == null) {
+      Toast.show(context, 'Verifikasi NIS terlebih dahulu', error: true);
+      return;
+    }
+    if (_selectedKat == null || _lokasi.text.trim().isEmpty || _ket.text.trim().isEmpty) {
+      Toast.show(context, 'Lengkapi kategori, lokasi, dan keterangan', error: true);
+      return;
+    }
+    setState(() => _saving = true);
+    try {
+      final urls = await _uploadImages(nis.isEmpty ? 'anon' : nis);
+      final id = _anonymous
+          ? await _repo.submitAspirasiAnon(
+              idKategori: _selectedKat!,
+              lokasi: _lokasi.text.trim(),
+              keterangan: _ket.text.trim(),
+              solusiDiharapkan: _solusi.text.trim().isEmpty ? null : _solusi.text.trim(),
+              bukti: urls.isEmpty ? null : urls,
+            )
+          : await _repo.submitAspirasi(
+              nis: nis,
+              idKategori: _selectedKat!,
+              lokasi: _lokasi.text.trim(),
+              keterangan: _ket.text.trim(),
+              solusiDiharapkan: _solusi.text.trim().isEmpty ? null : _solusi.text.trim(),
+              bukti: urls.isEmpty ? null : urls,
+            );
+      if (!mounted) return;
+      await showDialog(
+        context: context,
+        builder: (_) => AlertDialog(
+          shape: RoundedRectangleBorder(borderRadius: AppRadius.rLg),
+          icon: const Icon(Icons.check_circle_outline, color: AppColors.success, size: 44),
+          title: const Text('Aduan Terkirim', textAlign: TextAlign.center),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('Simpan ID aduan berikut untuk mengecek status:'),
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                decoration: BoxDecoration(color: AppColors.indigoSoft, borderRadius: AppRadius.rMd),
+                child: Text('#$id', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18, color: AppColors.primary)),
+              ),
+            ],
+          ),
+          actions: [
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                onPressed: () { Navigator.pop(context); context.go('/app/complaints'); },
+                child: const Text('Lihat Status Aduan'),
+              ),
+            ),
+          ],
+        ),
+      );
+    } catch (e) {
+      if (mounted) Toast.show(context, e.toString(), error: true);
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AppPage(
+      maxWidth: 760,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const PageHeader(title: 'Buat Aduan', subtitle: 'Laporkan kerusakan sarana sekolah'),
+          _section(context, 1, 'Identitas Pelapor', child: _identitySection(context)),
+          const SizedBox(height: AppSpacing.lg),
+          _section(context, 2, 'Detail Aduan', child: _detailSection(context)),
+          const SizedBox(height: AppSpacing.lg),
+          _section(context, 3, 'Bukti Foto (opsional)', child: _evidenceSection(context)),
+          const SizedBox(height: AppSpacing.xl),
+          SizedBox(
+            height: 52,
+            child: FilledButton.icon(
+              onPressed: _saving ? null : _submit,
+              icon: _saving
+                  ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                  : const Icon(Icons.send_rounded),
+              label: Text(_saving ? 'Mengirim...' : 'Kirim Aduan'),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xxl),
+        ],
+      ),
+    );
+  }
+
+  Widget _section(BuildContext context, int step, String title, {required Widget child}) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardTheme.color,
+        borderRadius: AppRadius.rLg,
+        border: Border.all(color: Theme.of(context).dividerTheme.color ?? AppColors.borderLight),
+        boxShadow: AppShadow.card,
+      ),
+      padding: const EdgeInsets.all(AppSpacing.xl),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 28,
+                height: 28,
+                alignment: Alignment.center,
+                decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
+                child: Text('$step', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13)),
+              ),
+              const SizedBox(width: 12),
+              Text(title, style: AppText.sectionTitle(context)),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xl),
+          child,
+        ],
+      ),
+    );
+  }
+
+  Widget _identitySection(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          decoration: BoxDecoration(
+            color: AppColors.primary.withOpacity(0.05),
+            borderRadius: AppRadius.rMd,
+            border: Border.all(color: AppColors.primary.withOpacity(0.15)),
+          ),
+          child: SwitchListTile(
+            contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+            title: const Text('Lapor sebagai anonim', style: TextStyle(fontWeight: FontWeight.w600)),
+            subtitle: const Text('Identitas tidak ditampilkan pada aduan', style: TextStyle(fontSize: 12)),
+            value: _anonymous,
+            onChanged: (v) => setState(() => _anonymous = v),
+          ),
+        ),
+        if (!_anonymous) ...[
+          const SizedBox(height: AppSpacing.lg),
+          TextField(
+            controller: _nis,
+            textInputAction: TextInputAction.done,
+            decoration: InputDecoration(
+              labelText: 'NIS',
+              hintText: 'Masukkan NIS lalu tekan centang',
+              prefixIcon: const Icon(Icons.badge_outlined),
+              errorText: _nisError,
+              suffixIcon: _verifying
+                  ? const Padding(padding: EdgeInsets.all(12), child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)))
+                  : IconButton(
+                      icon: const Icon(Icons.check_circle_outline, color: AppColors.primary),
+                      tooltip: 'Verifikasi NIS',
+                      onPressed: _verifyNis,
+                    ),
+            ),
+            onSubmitted: (_) => _verifyNis(),
+          ),
+          if (_nama != null) ...[
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppColors.success.withOpacity(0.08),
+                borderRadius: AppRadius.rMd,
+                border: Border.all(color: AppColors.success.withOpacity(0.3)),
+              ),
+              child: Row(children: [
+                const Icon(Icons.check_circle, size: 18, color: AppColors.success),
+                const SizedBox(width: 8),
+                Expanded(child: Text('$_nama • Kelas $_kelas', style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.success))),
+              ]),
+            ),
+          ],
+        ],
+      ],
+    );
+  }
+
+  Widget _detailSection(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Kategori *', style: AppText.muted(context, base: Theme.of(context).textTheme.labelLarge)),
+        const SizedBox(height: 10),
+        if (_kats.isEmpty)
+          const LoadingSkeleton(lines: 2, height: 32)
+        else
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: _kats.map((k) {
+              final sel = _selectedKat == k.id;
+              return ChoiceChip(
+                label: Text(k.ket),
+                selected: sel,
+                selectedColor: AppColors.primary.withOpacity(0.15),
+                labelStyle: TextStyle(
+                  fontWeight: sel ? FontWeight.w700 : FontWeight.w500,
+                  color: sel ? AppColors.primary : null,
+                ),
+                onSelected: (_) => setState(() => _selectedKat = k.id),
+              );
+            }).toList(),
+          ),
+        const SizedBox(height: AppSpacing.lg),
+        TextField(
+          controller: _lokasi,
+          decoration: const InputDecoration(labelText: 'Lokasi *', hintText: 'cth. Ruang 3B, Lab IPA', prefixIcon: Icon(Icons.place_outlined)),
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        TextField(
+          controller: _ket,
+          maxLines: 4,
+          decoration: const InputDecoration(
+            labelText: 'Keterangan *',
+            hintText: 'Jelaskan kerusakan yang terjadi...',
+            prefixIcon: Icon(Icons.description_outlined),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        TextField(
+          controller: _solusi,
+          maxLines: 3,
+          decoration: const InputDecoration(
+            labelText: 'Solusi yang diharapkan',
+            hintText: 'Opsional — apa yang kamu harapkan?',
+            prefixIcon: Icon(Icons.lightbulb_outline),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _evidenceSection(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Maksimal 5 foto, format JPG/PNG/WebP, ukuran ≤ 5MB', style: AppText.muted(context, base: Theme.of(context).textTheme.bodySmall)),
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          children: [
+            ..._images.asMap().entries.map((e) {
+              final i = e.key;
+              final img = e.value;
+              return Stack(
+                children: [
+                  FutureBuilder<Uint8List>(
+                    future: img.readAsBytes(),
+                    builder: (_, snap) => ClipRRect(
+                      borderRadius: AppRadius.rMd,
+                      child: snap.hasData
+                          ? Image.memory(snap.data!, width: 88, height: 88, fit: BoxFit.cover)
+                          : Container(
+                              width: 88,
+                              height: 88,
+                              color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                              child: const Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                            ),
+                    ),
+                  ),
+                  Positioned(
+                    right: 4,
+                    top: 4,
+                    child: GestureDetector(
+                      onTap: () => setState(() => _images.removeAt(i)),
+                      child: Container(
+                        padding: const EdgeInsets.all(3),
+                        decoration: const BoxDecoration(color: Colors.black54, shape: BoxShape.circle),
+                        child: const Icon(Icons.close, size: 14, color: Colors.white),
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            }),
+            OutlinedButton.icon(
+              onPressed: _pickImages,
+              icon: const Icon(Icons.add_photo_alternate_outlined),
+              label: const Text('Tambah Foto'),
+              style: OutlinedButton.styleFrom(fixedSize: const Size(150, 88)),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}

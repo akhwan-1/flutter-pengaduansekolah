@@ -1,0 +1,254 @@
+import 'package:material_ui/material_ui.dart';
+import '../../core/theme.dart';
+import '../../core/tokens.dart';
+import '../../core/supabase_client.dart';
+import '../../data/repositories/repositories.dart';
+import '../../shared/widgets/components.dart';
+
+class UsersPage extends StatefulWidget {
+  const UsersPage({super.key});
+  @override
+  State<UsersPage> createState() => _UsersPageState();
+}
+
+class _UsersPageState extends State<UsersPage> {
+  final _repo = AuthRepository();
+  List<Map<String, dynamic>> _users = [];
+  bool _loading = true;
+  String _query = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() => _loading = true);
+    final res = await supabase
+        .from('profiles')
+        .select('id,nis,role,account_status,created_at')
+        .order('created_at', ascending: false);
+    if (mounted) setState(() { _users = List<Map<String, dynamic>>.from(res as List); _loading = false; });
+  }
+
+  Future<void> _approve(String uid) async {
+    try {
+      await _repo.approveSiswa(uid);
+      await _load();
+      if (mounted) Toast.show(context, 'Akun disetujui');
+    } catch (e) {
+      if (mounted) Toast.show(context, e.toString(), error: true);
+    }
+  }
+
+  Future<void> _reject(String uid) async {
+    try {
+      await _repo.rejectSiswa(uid);
+      await _load();
+      if (mounted) Toast.show(context, 'Akun ditolak');
+    } catch (e) {
+      if (mounted) Toast.show(context, e.toString(), error: true);
+    }
+  }
+
+  List<Map<String, dynamic>> get _filtered {
+    if (_query.isEmpty) return _users;
+    final q = _query.toLowerCase();
+    return _users.where((u) => '${u['nis'] ?? ''}'.toLowerCase().contains(q) || '${u['role']}'.toLowerCase().contains(q)).toList();
+  }
+
+  List<Map<String, dynamic>> get _pending => _filtered.where((u) => u['account_status'] == 'pending').toList();
+  List<Map<String, dynamic>> get _others => _filtered.where((u) => u['account_status'] != 'pending').toList();
+
+  @override
+  Widget build(BuildContext context) {
+    return AppPage(
+      maxWidth: 900,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          PageHeader(
+            title: 'Pengguna',
+            subtitle: 'Approval akun siswa dan daftar pengguna',
+            actions: [
+              IconButton.filledTonal(onPressed: _load, icon: const Icon(Icons.refresh_rounded), tooltip: 'Muat ulang'),
+            ],
+          ),
+          Container(
+            decoration: BoxDecoration(
+              color: Theme.of(context).cardTheme.color,
+              borderRadius: AppRadius.rLg,
+              border: Border.all(color: Theme.of(context).dividerTheme.color ?? AppColors.borderLight),
+              boxShadow: AppShadow.card,
+            ),
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: TextField(
+              onChanged: (v) => setState(() => _query = v.trim()),
+              decoration: const InputDecoration(
+                labelText: 'Cari NIS atau role',
+                prefixIcon: Icon(Icons.search_rounded),
+              ),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xl),
+
+          if (_loading)
+            const SectionCard(child: LoadingSkeleton(lines: 6, height: 56))
+          else if (_users.isEmpty)
+            const SectionCard(child: EmptyState(title: 'Belum ada pengguna', icon: Icons.people_outline))
+          else ...[
+            if (_pending.isNotEmpty) ...[
+              Row(children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(color: AppColors.warning.withOpacity(0.12), borderRadius: AppRadius.rPill),
+                  child: Text('Menunggu Approval (${_pending.length})',
+                      style: const TextStyle(color: AppColors.warning, fontWeight: FontWeight.w700, fontSize: 13)),
+                ),
+              ]),
+              const SizedBox(height: AppSpacing.md),
+              ..._pending.map((u) => Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                child: _pendingCard(context, u),
+              )),
+              const SizedBox(height: AppSpacing.lg),
+            ],
+            Row(children: [
+              Text('Semua Pengguna (${_others.length})', style: AppText.sectionTitle(context)),
+            ]),
+            const SizedBox(height: AppSpacing.md),
+            if (_others.isEmpty)
+              const SectionCard(child: EmptyState(title: 'Tidak ada pengguna', icon: Icons.search_off))
+            else
+              Container(
+                decoration: BoxDecoration(
+                  color: Theme.of(context).cardTheme.color,
+                  borderRadius: AppRadius.rLg,
+                  border: Border.all(color: Theme.of(context).dividerTheme.color ?? AppColors.borderLight),
+                  boxShadow: AppShadow.card,
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: Column(
+                  children: [
+                    for (var i = 0; i < _others.length; i++) _userRow(context, _others[i], i),
+                  ],
+                ),
+              ),
+          ],
+          const SizedBox(height: AppSpacing.xxl),
+        ],
+      ),
+    );
+  }
+
+  Widget _statusChip(String status) {
+    Color color;
+    String label;
+    switch (status) {
+      case 'active':
+        color = AppColors.success;
+        label = 'Aktif';
+        break;
+      case 'pending':
+        color = AppColors.warning;
+        label = 'Pending';
+        break;
+      default:
+        color = AppColors.danger;
+        label = 'Nonaktif';
+    }
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(color: color.withOpacity(0.10), borderRadius: AppRadius.rPill, border: Border.all(color: color.withOpacity(0.35))),
+      child: Text(label, style: TextStyle(color: color, fontWeight: FontWeight.w700, fontSize: 12)),
+    );
+  }
+
+  Widget _pendingCard(BuildContext context, Map<String, dynamic> u) {
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.warning.withOpacity(0.05),
+        borderRadius: AppRadius.rLg,
+        border: Border.all(color: AppColors.warning.withOpacity(0.35)),
+      ),
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: Wrap(
+        spacing: AppSpacing.lg,
+        runSpacing: AppSpacing.md,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Container(
+            width: 42,
+            height: 42,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(color: AppColors.warning.withOpacity(0.15), borderRadius: AppRadius.rMd),
+            child: const Icon(Icons.hourglass_top_rounded, color: AppColors.warning, size: 22),
+          ),
+          SizedBox(
+            width: 220,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('${u['nis'] ?? '-'}', style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+                const SizedBox(height: 2),
+                Text('Role: ${u['role']}', style: AppText.muted(context, base: Theme.of(context).textTheme.bodySmall)),
+              ],
+            ),
+          ),
+          Row(mainAxisSize: MainAxisSize.min, children: [
+            FilledButton.icon(
+              onPressed: () => _approve(u['id'] as String),
+              icon: const Icon(Icons.check_rounded, size: 18),
+              label: const Text('Setujui'),
+              style: FilledButton.styleFrom(backgroundColor: AppColors.success),
+            ),
+            const SizedBox(width: 8),
+            OutlinedButton.icon(
+              onPressed: () => _reject(u['id'] as String),
+              icon: const Icon(Icons.close_rounded, size: 18),
+              label: const Text('Tolak'),
+              style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger, side: BorderSide(color: AppColors.danger.withOpacity(0.4))),
+            ),
+          ]),
+        ],
+      ),
+    );
+  }
+
+  Widget _userRow(BuildContext context, Map<String, dynamic> u, int index) {
+    final status = u['account_status'] as String? ?? 'active';
+    final role = u['role'] as String? ?? '-';
+    return Container(
+      decoration: BoxDecoration(
+        border: index == 0 ? null : Border(top: BorderSide(color: Theme.of(context).dividerTheme.color ?? AppColors.borderLight)),
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
+      child: Row(
+        children: [
+          CircleAvatar(
+            radius: 18,
+            backgroundColor: role == 'admin' ? AppColors.primary.withOpacity(0.15) : AppColors.accent.withOpacity(0.15),
+            child: Icon(
+              role == 'admin' ? Icons.admin_panel_settings_outlined : Icons.person_outline,
+              size: 18,
+              color: role == 'admin' ? AppColors.primary : const Color(0xFF0891B2),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('${u['nis'] ?? '-'}', style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                const SizedBox(height: 2),
+                Text('Role: $role', style: AppText.muted(context, base: Theme.of(context).textTheme.bodySmall)),
+              ],
+            ),
+          ),
+          _statusChip(status),
+        ],
+      ),
+    );
+  }
+}
