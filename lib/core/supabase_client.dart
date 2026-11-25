@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -6,4 +7,9 @@ class SupabaseConfig {
   static String get anonKey => dotenv.env['SUPABASE_ANON_KEY'] ?? '';
 }
 
-SupabaseClient get supabase => Supabase.instance.client;
+SupabaseClient? _testClient;
+
+SupabaseClient get supabase => _testClient ?? Supabase.instance.client;
+
+@visibleForTesting
+void setSupabaseClientForTest(SupabaseClient? client) => _testClient = client;

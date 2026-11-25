@@ -1,5 +1,5 @@
 import 'package:go_router/go_router.dart';
-import '../constants.dart';
+import 'redirect_guard.dart';
 import '../supabase_client.dart';
 import '../../features/auth/auth_provider.dart';
 import '../../features/landing/landing_page.dart';
@@ -24,39 +24,11 @@ GoRouter createAppRouter(AuthProvider auth) {
     initialLocation: '/',
     refreshListenable: auth,
     redirect: (ctx, state) {
-      final loc = state.matchedLocation;
-      final loggedIn = supabase.auth.currentUser != null;
-      final profile = auth.profile;
-      final role = profile?['role'] as String?;
-      final status = profile?['account_status'] as String? ?? 'active';
-
-      // Public routes
-      if (loc == '/' || loc == '/login' || loc == '/register') {
-        if (loggedIn && profile != null) {
-          if (role == AppConstants.roleAdmin) return '/admin';
-          if (role == AppConstants.roleSiswa && status == 'active') return '/app';
-        }
-        return null;
-      }
-
-      // Student area
-      if (loc.startsWith('/app')) {
-        if (!loggedIn || profile == null) return '/login';
-        if (role != AppConstants.roleSiswa) {
-          return role == AppConstants.roleAdmin ? '/admin' : '/login';
-        }
-        if (status != 'active') return '/login';
-        return null;
-      }
-
-      // Admin area
-      if (loc.startsWith('/admin')) {
-        if (!loggedIn || profile == null) return '/login';
-        if (role != AppConstants.roleAdmin) return '/app';
-        return null;
-      }
-
-      return null;
+      return redirectPath(
+        loc: state.matchedLocation,
+        loggedIn: supabase.auth.currentUser != null,
+        profile: auth.profile,
+      );
     },
     routes: [
       GoRoute(path: '/', builder: (_, __) => const LandingPage()),
