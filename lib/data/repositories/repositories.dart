@@ -112,7 +112,7 @@ class AspirasiRepository {
     if (idKategori != null) q = q.eq('id_kategori', idKategori);
     if (start != null) q = q.gte('created_at', start.toIso8601String());
     if (end != null) q = q.lte('created_at', end.toIso8601String());
-    final res = await q.order('created_at', ascending: false);
+    final res = await q.order('created_at', ascending: false).limit(500);
     return (res as List).map((e) => Aspirasi.fromMap(e)).toList();
   }
 

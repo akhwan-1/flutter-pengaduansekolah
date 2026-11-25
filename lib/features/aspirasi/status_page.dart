@@ -52,9 +52,11 @@ class _StatusPageState extends State<StatusPage> {
         setState(() { _error = 'NIS tidak terdaftar'; _items = []; _loading = false; });
         return;
       }
-      final data = await _repo.getAspirasiByNis(nis);
-      final notifs = await _notifRepo.list(nis);
-      setState(() { _items = data; _notifs = notifs; _loading = false; });
+      final results = await Future.wait([
+        _repo.getAspirasiByNis(nis),
+        _notifRepo.list(nis),
+      ]);
+      setState(() { _items = results[0] as List<Aspirasi>; _notifs = results[1] as List<Notifikasi>; _loading = false; });
     } catch (e) {
       setState(() { _error = e.toString(); _loading = false; });
     }

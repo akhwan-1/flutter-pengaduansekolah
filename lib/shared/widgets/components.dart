@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../core/constants.dart';
 import '../../core/theme.dart';
@@ -404,19 +405,30 @@ class EvidenceGallery extends StatelessWidget {
         context: context,
         builder: (_) => Dialog(
           backgroundColor: Colors.transparent,
-          child: ClipRRect(borderRadius: AppRadius.rLg, child: InteractiveViewer(child: Image.network(url, fit: BoxFit.contain))),
+          child: ClipRRect(
+            borderRadius: AppRadius.rLg,
+            child: InteractiveViewer(
+              child: CachedNetworkImage(
+                imageUrl: url,
+                fit: BoxFit.contain,
+                placeholder: (_, __) => const SizedBox(width: 240, height: 240, child: Center(child: CircularProgressIndicator())),
+                errorWidget: (_, __, ___) => const SizedBox(width: 240, height: 240, child: Icon(Icons.broken_image_outlined, color: AppColors.textMutedLight)),
+              ),
+            ),
+          ),
         ),
       ),
       child: Hero(
         tag: url,
         child: ClipRRect(
           borderRadius: AppRadius.rMd,
-          child: Image.network(
-            url,
+          child: CachedNetworkImage(
+            imageUrl: url,
             width: 96,
             height: 96,
             fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => Container(
+            placeholder: (_, __) => Container(width: 96, height: 96, color: AppColors.borderLight),
+            errorWidget: (_, __, ___) => Container(
               width: 96,
               height: 96,
               color: AppColors.borderLight,

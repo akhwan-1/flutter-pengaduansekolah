@@ -29,12 +29,15 @@ class _DetailSiswaPageState extends State<DetailSiswaPage> {
   }
 
   Future<void> _load() async {
-    final list = await _repo.getAspirasiByNis(widget.nis);
+    final results = await Future.wait([
+      _repo.getAspirasiByNis(widget.nis),
+      _repo.getFeedback(widget.id, widget.nis),
+      _buktiRepo.getByAspirasi(widget.id, widget.nis),
+    ]);
+    final list = results[0] as List<Aspirasi>;
     Aspirasi? a;
     try { a = list.firstWhere((e) => e.id == widget.id); } catch (_) { a = null; }
-    final fbs = await _repo.getFeedback(widget.id, widget.nis);
-    final bukti = await _buktiRepo.getByAspirasi(widget.id, widget.nis);
-    if (mounted) setState(() { _a = a; _fbs = fbs; _bukti = bukti; _loading = false; });
+    if (mounted) setState(() { _a = a; _fbs = results[1] as List<UmpanBalik>; _bukti = results[2] as List<AspirasiBukti>; _loading = false; });
   }
 
   String _date(DateTime d) => '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';

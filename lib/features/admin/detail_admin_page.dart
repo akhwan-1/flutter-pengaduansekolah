@@ -47,18 +47,21 @@ class _DetailAdminPageState extends State<DetailAdminPage> {
   }
 
   Future<void> _load() async {
-    final a = await _aspRepo.getById(widget.id);
-    final fbs = await _fbRepo.listByAspirasi(widget.id);
-    final bukti = await _buktiRepo.getAdmin(widget.id);
-    final audit = await _auditRepo.list('aspirasi', widget.id);
-    final teknisi = await supabase.from('profiles').select('id, nis, role').inFilter('role', ['admin', 'teknisi']);
+    final results = await Future.wait([
+      _aspRepo.getById(widget.id),
+      _fbRepo.listByAspirasi(widget.id),
+      _buktiRepo.getAdmin(widget.id),
+      _auditRepo.list('aspirasi', widget.id),
+      supabase.from('profiles').select('id, nis, role').inFilter('role', ['admin', 'teknisi']),
+    ]);
+    final a = results[0] as Aspirasi?;
     if (mounted) {
       setState(() {
         _a = a;
-        _fbs = fbs;
-        _bukti = bukti;
-        _audit = audit;
-        _teknisi = List<Map<String, dynamic>>.from(teknisi as List);
+        _fbs = results[1] as List<UmpanBalik>;
+        _bukti = results[2] as List<AspirasiBukti>;
+        _audit = results[3] as List<AuditLog>;
+        _teknisi = List<Map<String, dynamic>>.from(results[4] as List);
         if (a != null) {
           _status = a.status;
           _progress = a.progress;
