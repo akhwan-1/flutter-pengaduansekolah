@@ -220,7 +220,7 @@ class _StudentHomePageState extends State<StudentHomePage> {
   Widget _complaintTile(BuildContext context, Aspirasi a) {
     final nis = context.read<AuthProvider>().profile?['nis'] ?? '';
     return GestureDetector(
-      onTap: () => context.push('/app/complaints/${a.id}?nis=$nis'),
+      onTap: () => context.push('/app/complaints/${a.id}'),
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.md),
         child: Row(

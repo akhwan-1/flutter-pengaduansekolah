@@ -40,7 +40,7 @@ GoRouter createAppRouter(AuthProvider auth) {
           GoRoute(path: '/app', builder: (_, __) => const StudentHomePage()),
           GoRoute(path: '/app/complaints/new', builder: (_, __) => const FormPage()),
           GoRoute(path: '/app/complaints', builder: (_, __) => const StatusPage()),
-          GoRoute(path: '/app/complaints/:id', builder: (_, s) => DetailSiswaPage(id: int.parse(s.pathParameters['id']!), nis: s.uri.queryParameters['nis'] ?? '')),
+          GoRoute(path: '/app/complaints/:id', builder: (_, s) => DetailSiswaPage(id: int.parse(s.pathParameters['id']!))),
           GoRoute(path: '/app/profile', builder: (_, __) => const StudentProfilePage()),
         ],
       ),

@@ -1,15 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 import '../../data/repositories/repositories.dart';
 import '../../data/models/models.dart';
+import '../auth/auth_provider.dart';
 import '../../core/theme.dart';
 import '../../core/tokens.dart';
 import '../../shared/widgets/components.dart';
 
 class DetailSiswaPage extends StatefulWidget {
   final int id;
-  final String nis;
-  const DetailSiswaPage({super.key, required this.id, required this.nis});
+  const DetailSiswaPage({super.key, required this.id});
   @override
   State<DetailSiswaPage> createState() => _DetailSiswaPageState();
 }
@@ -29,10 +30,11 @@ class _DetailSiswaPageState extends State<DetailSiswaPage> {
   }
 
   Future<void> _load() async {
+    final nis = context.read<AuthProvider>().profile?['nis'] as String? ?? '';
     final results = await Future.wait([
-      _repo.getAspirasiByNis(widget.nis),
-      _repo.getFeedback(widget.id, widget.nis),
-      _buktiRepo.getByAspirasi(widget.id, widget.nis),
+      _repo.getAspirasiByNis(nis),
+      _repo.getFeedback(widget.id, nis),
+      _buktiRepo.getByAspirasi(widget.id, nis),
     ]);
     final list = results[0] as List<Aspirasi>;
     Aspirasi? a;

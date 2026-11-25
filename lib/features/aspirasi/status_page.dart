@@ -217,7 +217,7 @@ class _StatusPageState extends State<StatusPage> {
   Widget _complaintCard(BuildContext context, Aspirasi a) {
     final created = '${a.createdAt.day.toString().padLeft(2, '0')}/${a.createdAt.month.toString().padLeft(2, '0')}/${a.createdAt.year}';
     return GestureDetector(
-      onTap: () => context.push('/app/complaints/${a.id}?nis=${_nisCtrl.text.trim()}'),
+      onTap: () => context.push('/app/complaints/${a.id}'),
       child: Container(
         decoration: BoxDecoration(
           color: Theme.of(context).cardTheme.color,
