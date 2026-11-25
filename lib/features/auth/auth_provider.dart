@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+import '../../core/errors.dart';
 import '../../core/supabase_client.dart';
 import '../../data/repositories/repositories.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 class AuthProvider extends ChangeNotifier {
   final AuthRepository _repo = AuthRepository();
@@ -72,10 +72,7 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-  String _msg(Object e) {
-    if (e is AuthException) return e.message;
-    return e.toString();
-  }
+  String _msg(Object e) => friendlyError(e);
 
   Future<void> signOut() async {
     await _repo.signOut();

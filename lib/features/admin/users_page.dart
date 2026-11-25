@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../../core/theme.dart';
+import '../../core/errors.dart';
 import '../../core/tokens.dart';
 import '../../core/supabase_client.dart';
 import '../../data/repositories/repositories.dart';
@@ -38,7 +39,7 @@ class _UsersPageState extends State<UsersPage> {
       await _load();
       if (mounted) Toast.show(context, 'Akun disetujui');
     } catch (e) {
-      if (mounted) Toast.show(context, e.toString(), error: true);
+      if (mounted) Toast.show(context, friendlyError(e), error: true);
     }
   }
 
@@ -48,7 +49,7 @@ class _UsersPageState extends State<UsersPage> {
       await _load();
       if (mounted) Toast.show(context, 'Akun ditolak');
     } catch (e) {
-      if (mounted) Toast.show(context, e.toString(), error: true);
+      if (mounted) Toast.show(context, friendlyError(e), error: true);
     }
   }
 

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/constants.dart';
+import '../../core/errors.dart';
 import '../../core/theme.dart';
 import '../../core/tokens.dart';
 import '../../data/repositories/repositories.dart';
@@ -85,7 +86,7 @@ class _DetailAdminPageState extends State<DetailAdminPage> {
       await _load();
       if (mounted) Toast.show(context, 'Status tersimpan');
     } catch (e) {
-      if (mounted) Toast.show(context, e.toString(), error: true);
+      if (mounted) Toast.show(context, friendlyError(e), error: true);
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -381,9 +382,11 @@ class _DetailAdminPageState extends State<DetailAdminPage> {
                 try {
                   await _aspRepo.setPrioritasSla(widget.id, _prioritas, _slaDeadline);
                   await _load();
-                  if (mounted) Toast.show(context, 'Prioritas/SLA tersimpan');
+                  if (!context.mounted) return;
+                  Toast.show(context, 'Prioritas/SLA tersimpan');
                 } catch (e) {
-                  if (mounted) Toast.show(context, e.toString(), error: true);
+                  if (!context.mounted) return;
+                  Toast.show(context, friendlyError(e), error: true);
                 }
               },
               child: const Text('Simpan Prioritas/SLA'),
@@ -426,9 +429,11 @@ class _DetailAdminPageState extends State<DetailAdminPage> {
                       try {
                         await _aspRepo.assign(widget.id, _selectedTeknisi!, null);
                         await _load();
-                        if (mounted) Toast.show(context, 'Aduan ditugaskan');
+                        if (!context.mounted) return;
+                        Toast.show(context, 'Aduan ditugaskan');
                       } catch (e) {
-                        if (mounted) Toast.show(context, e.toString(), error: true);
+                        if (!context.mounted) return;
+                        Toast.show(context, friendlyError(e), error: true);
                       }
                     },
               icon: const Icon(Icons.person_add_alt_1_rounded),

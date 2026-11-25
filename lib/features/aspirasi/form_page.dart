@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../core/supabase_client.dart';
+import '../../core/errors.dart';
 import '../../core/theme.dart';
 import '../../core/tokens.dart';
 import '../../data/repositories/repositories.dart';
@@ -142,7 +143,7 @@ class _FormPageState extends State<FormPage> {
         ),
       );
     } catch (e) {
-      if (mounted) Toast.show(context, e.toString(), error: true);
+      if (mounted) Toast.show(context, friendlyError(e), error: true);
     } finally {
       if (mounted) setState(() => _saving = false);
     }

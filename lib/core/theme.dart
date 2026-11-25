@@ -1,16 +1,33 @@
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'tokens.dart';
 
-/// App-wide theme mode controller (session scope).
+/// App-wide theme mode controller (persisted via SharedPreferences).
 class ThemeController extends ChangeNotifier {
   ThemeController._();
   static final ThemeController instance = ThemeController._();
+
+  static const _key = 'theme_mode';
   ThemeMode mode = ThemeMode.system;
-  void set(ThemeMode m) {
+
+  Future<void> load() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_key);
+    mode = switch (raw) {
+      'light' => ThemeMode.light,
+      'dark' => ThemeMode.dark,
+      _ => ThemeMode.system,
+    };
+    notifyListeners();
+  }
+
+  void set(ThemeMode m) async {
     mode = m;
     notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_key, m.name);
   }
 }
 

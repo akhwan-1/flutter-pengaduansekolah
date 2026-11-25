@@ -16,6 +16,7 @@ Future<void> main() async {
     anonKey: SupabaseConfig.anonKey,
   );
   final auth = AuthProvider()..loadProfile();
+  await ThemeController.instance.load();
   final router = createAppRouter(auth);
   runApp(
     ChangeNotifierProvider.value(
