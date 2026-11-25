@@ -108,7 +108,7 @@ class _DetailAdminPageState extends State<DetailAdminPage> {
     return Scaffold(
       appBar: AppBar(
         title: Text('Aduan #${a.id}'),
-        leading: IconButton(icon: const Icon(Icons.arrow_back_rounded), onPressed: () => context.pop()),
+        leading: IconButton(icon: const Icon(Icons.arrow_back_rounded), tooltip: 'Kembali', onPressed: () => context.pop()),
       ),
       body: AppPage(
         child: LayoutBuilder(

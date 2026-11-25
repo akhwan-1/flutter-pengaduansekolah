@@ -60,7 +60,7 @@ class _DetailSiswaPageState extends State<DetailSiswaPage> {
     return Scaffold(
       appBar: AppBar(
         title: Text('Aduan #${a.id}'),
-        leading: IconButton(icon: const Icon(Icons.arrow_back_rounded), onPressed: () => context.pop()),
+        leading: IconButton(icon: const Icon(Icons.arrow_back_rounded), tooltip: 'Kembali', onPressed: () => context.pop()),
       ),
       body: AppPage(
         child: Column(

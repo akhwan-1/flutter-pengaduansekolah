@@ -107,6 +107,7 @@ class _LoginPageState extends State<LoginPage> {
                   prefixIcon: const Icon(Icons.lock_outline),
                   suffixIcon: IconButton(
                     icon: Icon(_obscure ? Icons.visibility_off_outlined : Icons.visibility_outlined),
+                    tooltip: _obscure ? 'Tampilkan password' : 'Sembunyikan password',
                     onPressed: () => setState(() => _obscure = !_obscure),
                   ),
                 ),

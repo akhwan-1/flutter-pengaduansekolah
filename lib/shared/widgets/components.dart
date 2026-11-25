@@ -400,7 +400,10 @@ class EvidenceGallery extends StatelessWidget {
   }
 
   Widget _thumb(BuildContext context, String url) {
-    return GestureDetector(
+    return Semantics(
+      label: 'Foto bukti aduan',
+      button: true,
+      child: GestureDetector(
       onTap: () => showDialog(
         context: context,
         builder: (_) => Dialog(
@@ -437,6 +440,7 @@ class EvidenceGallery extends StatelessWidget {
           ),
         ),
       ),
+    ),
     );
   }
 }

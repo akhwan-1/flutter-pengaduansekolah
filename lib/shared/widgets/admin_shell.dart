@@ -47,6 +47,7 @@ class AdminShell extends StatelessWidget {
         leading: Builder(
           builder: (ctx) => IconButton(
             icon: const Icon(Icons.menu_rounded),
+            tooltip: 'Buka menu',
             onPressed: () => Scaffold.of(ctx).openDrawer(),
           ),
         ),
