@@ -1,8 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import '../../core/errors.dart';
 import '../../core/theme.dart';
 import '../../core/tokens.dart';
+import '../../data/models/models.dart';
+import '../../data/repositories/repositories.dart';
 import '../../shared/widgets/components.dart';
 import '../auth/auth_provider.dart';
 
@@ -103,6 +106,9 @@ class SettingsPage extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.lg),
 
+          const _AuditSection(),
+          const SizedBox(height: AppSpacing.lg),
+
           // Account
           SectionCard(
             title: 'Akun',
@@ -130,6 +136,99 @@ class SettingsPage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.xxl),
+        ],
+      ),
+    );
+  }
+}
+
+class _AuditSection extends StatefulWidget {
+  const _AuditSection();
+  @override
+  State<_AuditSection> createState() => _AuditSectionState();
+}
+
+class _AuditSectionState extends State<_AuditSection> {
+  final _repo = AuditRepository();
+  List<AuditLog> _items = [];
+  bool _loading = true;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() { _loading = true; _error = null; });
+    try {
+      final items = await _repo.recent(limit: 20);
+      if (mounted) setState(() { _items = items; _loading = false; });
+    } catch (e) {
+      if (mounted) setState(() { _error = friendlyError(e); _loading = false; });
+    }
+  }
+
+  String _time(DateTime d) {
+    String two(int v) => v.toString().padLeft(2, '0');
+    return '${two(d.day)}/${two(d.month)} ${two(d.hour)}:${two(d.minute)}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SectionCard(
+      title: 'Aktivitas Terakhir',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(child: Text('Log perubahan data terbaru (20 terakhir).', style: AppText.muted(context))),
+              IconButton(
+                onPressed: _loading ? null : _load,
+                icon: const Icon(Icons.refresh_rounded, size: 20),
+                tooltip: 'Muat ulang',
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          if (_loading)
+            const Padding(padding: EdgeInsets.symmetric(vertical: 16), child: Center(child: CircularProgressIndicator()))
+          else if (_error != null)
+            Text(_error!, style: const TextStyle(color: AppColors.danger, fontSize: 13))
+          else if (_items.isEmpty)
+            Text('Belum ada aktivitas tercatat.', style: AppText.muted(context))
+          else
+            ..._items.map((e) => Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(
+                        e.action == 'delete' ? Icons.delete_outline : Icons.edit_outlined,
+                        size: 16,
+                        color: AppColors.textMutedLight,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '${e.action.toUpperCase()} ${e.entity} #${e.entityId}',
+                              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                            ),
+                            Text(
+                              '${e.actor ?? 'system'} • ${_time(e.createdAt.toLocal())}',
+                              style: AppText.muted(context, base: Theme.of(context).textTheme.bodySmall),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                )),
         ],
       ),
     );

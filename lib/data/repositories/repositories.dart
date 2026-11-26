@@ -291,4 +291,9 @@ class AuditRepository {
     final res = await supabase.rpc('get_audit_log', params: {'p_entity': entity, 'p_entity_id': entityId});
     return (res as List).map((e) => AuditLog.fromMap(Map<String, dynamic>.from(e as Map))).toList();
   }
+
+  Future<List<AuditLog>> recent({int limit = 50}) async {
+    final res = await supabase.rpc('get_recent_audit', params: {'p_limit': limit});
+    return (res as List).map((e) => AuditLog.fromMap(Map<String, dynamic>.from(e as Map))).toList();
+  }
 }
