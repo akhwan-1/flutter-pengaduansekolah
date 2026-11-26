@@ -62,9 +62,18 @@ bucket `bukti-aspirasi`. Tidak ada policy DELETE (klien tidak bisa hapus bukti).
 | RPC baca data pribadi | ✗ | ✓ + guard NIS | — |
 | Sisanya | ✗ | ✓ | — |
 
-## Sisa Risiko (diketahui, belum ditangani)
+## Sisa Risiko — status per 2026-11-25
 
-1. Tidak ada rate limit pada login — pertimbangkan Supabase Auth rate limit / CAPTCHA.
-2. Tidak ada validasi ukuran/jenis file bukti di sisi server (hanya client).
-3. Kunci API anon tertanam di build web (normal untuk Supabase; RLS adalah benteng).
-4. Audit log tersedia (`get_audit_log`) tapi belum dipantau otomatis.
+1. **Rate limit login** — ✅ ditangani (2 lapis): rate limit bawaan Supabase Auth
+   (per email/IP, di sisi server) + lockout client-side di `AuthProvider`
+   (5 percobaan gagal → kunci 15 menit dengan hitung mundur). CAPTCHA belum
+   dipasang — pertimbangkan bila trafik abuse naik.
+2. **Validasi file bukti server-side** — ✅ ditangani: trigger
+   `validate_bukti_upload` pada `storage.objects` memeriksa ukuran (≤5MB),
+   mimetype (JPG/PNG/WebP), struktur path, dan keharusan login, sebelum INSERT.
+3. **Kunci API anon di build web** — ✅ diterima sebagai desain (wajar untuk
+   Supabase client-side; RLS + revoke EXECUTE anon adalah benteng utama).
+   Jangan pernah memakai service_role key di klien.
+4. **Monitoring audit log** — ✅ ditangani: RPC `get_recent_audit(limit)`
+   (admin only) + widget "Aktivitas Terakhir" di halaman Pengaturan admin
+   (20 entri terbaru, bisa dimuat ulang).
