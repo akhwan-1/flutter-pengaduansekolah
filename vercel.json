@@ -1,0 +1,7 @@
+{
+  "buildCommand": "",
+  "outputDirectory": "build/web",
+  "framework": null,
+  "cleanUrls": true,
+  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+}
