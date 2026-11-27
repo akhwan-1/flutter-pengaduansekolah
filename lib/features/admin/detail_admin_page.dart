@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:go_router/go_router.dart';
 import '../../core/constants.dart';
 import '../../core/errors.dart';
 import '../../core/theme.dart';
@@ -96,89 +95,92 @@ class _DetailAdminPageState extends State<DetailAdminPage> {
 
   @override
   Widget build(BuildContext context) {
-    if (_loading) return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    if (_loading) {
+      return const AppPage(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            PageHeader(title: 'Detail Aduan'),
+            SectionCard(child: LoadingSkeleton(lines: 6, height: 48)),
+          ],
+        ),
+      );
+    }
     final a = _a;
     if (a == null) {
-      return Scaffold(
-        appBar: AppBar(title: const Text('Detail Aduan')),
-        body: const EmptyState(title: 'Data tidak ditemukan', icon: Icons.search_off),
+      return const AppPage(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            PageHeader(title: 'Detail Aduan'),
+            SectionCard(child: EmptyState(title: 'Data tidak ditemukan', icon: Icons.search_off)),
+          ],
+        ),
       );
     }
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text('Aduan #${a.id}'),
-        leading: IconButton(icon: const Icon(Icons.arrow_back_rounded), tooltip: 'Kembali', onPressed: () => context.pop()),
-      ),
-      body: AppPage(
-        child: LayoutBuilder(
-          builder: (context, c) {
-            final twoCol = c.maxWidth >= 1000;
-            final left = Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _infoCard(context, a),
-                const SizedBox(height: AppSpacing.lg),
-                if (_bukti.isNotEmpty) ...[
-                  _buktiCard(context),
-                  const SizedBox(height: AppSpacing.lg),
-                ],
-                _feedbackCard(context),
-              ],
-            );
-            final right = Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _statusCard(context),
-                const SizedBox(height: AppSpacing.lg),
-                _slaCard(context),
-                const SizedBox(height: AppSpacing.lg),
-                _assignCard(context),
-                if (_audit.isNotEmpty) ...[
-                  const SizedBox(height: AppSpacing.lg),
-                  _auditCard(context),
-                ],
-              ],
-            );
-            if (twoCol) {
-              return Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+    return AppPage(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          PageHeader(
+            title: 'Aduan #${a.id}',
+            subtitle: '${a.namaSiswa ?? a.nis} • ${a.namaKategori ?? '-'} • ${a.lokasi}',
+            actions: [StatusBadge(status: a.status)],
+          ),
+          LayoutBuilder(
+            builder: (context, c) {
+              final twoCol = c.maxWidth >= 1000;
+              final left = Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Expanded(flex: 5, child: left),
-                  const SizedBox(width: AppSpacing.lg),
-                  Expanded(flex: 4, child: right),
+                  _infoCard(context, a),
+                  const SizedBox(height: AppSpacing.lg),
+                  if (_bukti.isNotEmpty) ...[
+                    _buktiCard(context),
+                    const SizedBox(height: AppSpacing.lg),
+                  ],
+                  _feedbackCard(context),
                 ],
               );
-            }
-            return Column(children: [left, const SizedBox(height: AppSpacing.lg), right]);
-          },
-        ),
+              final right = Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _statusCard(context),
+                  const SizedBox(height: AppSpacing.lg),
+                  _slaCard(context),
+                  const SizedBox(height: AppSpacing.lg),
+                  _assignCard(context),
+                  if (_audit.isNotEmpty) ...[
+                    const SizedBox(height: AppSpacing.lg),
+                    _auditCard(context),
+                  ],
+                ],
+              );
+              if (twoCol) {
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(flex: 5, child: left),
+                    const SizedBox(width: AppSpacing.lg),
+                    Expanded(flex: 4, child: right),
+                  ],
+                );
+              }
+              return Column(children: [left, const SizedBox(height: AppSpacing.lg), right]);
+            },
+          ),
+        ],
       ),
     );
   }
 
   Widget _infoCard(BuildContext context, Aspirasi a) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardTheme.color,
-        borderRadius: AppRadius.rLg,
-        border: Border.all(color: Theme.of(context).dividerTheme.color ?? AppColors.borderLight),
-        boxShadow: AppShadow.card,
-      ),
-      padding: const EdgeInsets.all(AppSpacing.xl),
+    return SectionCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Text(a.keterangan, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800, height: 1.3)),
-              ),
-              const SizedBox(width: 12),
-              StatusBadge(status: a.status),
-            ],
-          ),
+          Text(a.keterangan, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800, height: 1.3)),
           const SizedBox(height: AppSpacing.xl),
           InfoRow(label: 'Siswa', value: a.namaSiswa ?? a.nis),
           InfoRow(label: 'Kategori', value: a.namaKategori ?? '-'),
@@ -192,43 +194,18 @@ class _DetailAdminPageState extends State<DetailAdminPage> {
   }
 
   Widget _buktiCard(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardTheme.color,
-        borderRadius: AppRadius.rLg,
-        border: Border.all(color: Theme.of(context).dividerTheme.color ?? AppColors.borderLight),
-        boxShadow: AppShadow.card,
-      ),
-      padding: const EdgeInsets.all(AppSpacing.xl),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('Bukti Foto', style: AppText.sectionTitle(context)),
-          const SizedBox(height: AppSpacing.lg),
-          EvidenceGallery(urls: _bukti.map((b) => b.url).toList()),
-        ],
-      ),
+    return SectionCard(
+      title: 'Bukti Foto',
+      child: EvidenceGallery(urls: _bukti.map((b) => b.url).toList()),
     );
   }
 
   Widget _feedbackCard(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardTheme.color,
-        borderRadius: AppRadius.rLg,
-        border: Border.all(color: Theme.of(context).dividerTheme.color ?? AppColors.borderLight),
-        boxShadow: AppShadow.card,
-      ),
-      padding: const EdgeInsets.all(AppSpacing.xl),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('Riwayat Feedback', style: AppText.sectionTitle(context)),
-          const SizedBox(height: AppSpacing.lg),
-          if (_fbs.isEmpty)
-            const EmptyState(title: 'Belum ada feedback', icon: Icons.chat_bubble_outline)
-          else
-            Column(
+    return SectionCard(
+      title: 'Riwayat Feedback',
+      child: _fbs.isEmpty
+          ? const EmptyState(title: 'Belum ada feedback', icon: Icons.chat_bubble_outline)
+          : Column(
               children: _fbs.map((f) => Container(
                 width: double.infinity,
                 margin: const EdgeInsets.only(bottom: AppSpacing.md),
@@ -248,25 +225,15 @@ class _DetailAdminPageState extends State<DetailAdminPage> {
                 ),
               )).toList(),
             ),
-        ],
-      ),
     );
   }
 
   Widget _statusCard(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardTheme.color,
-        borderRadius: AppRadius.rLg,
-        border: Border.all(color: Theme.of(context).dividerTheme.color ?? AppColors.borderLight),
-        boxShadow: AppShadow.card,
-      ),
-      padding: const EdgeInsets.all(AppSpacing.xl),
+    return SectionCard(
+      title: 'Status & Progres',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Status & Progres', style: AppText.sectionTitle(context)),
-          const SizedBox(height: AppSpacing.lg),
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -332,19 +299,11 @@ class _DetailAdminPageState extends State<DetailAdminPage> {
   }
 
   Widget _slaCard(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardTheme.color,
-        borderRadius: AppRadius.rLg,
-        border: Border.all(color: Theme.of(context).dividerTheme.color ?? AppColors.borderLight),
-        boxShadow: AppShadow.card,
-      ),
-      padding: const EdgeInsets.all(AppSpacing.xl),
+    return SectionCard(
+      title: 'Prioritas & SLA',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Prioritas & SLA', style: AppText.sectionTitle(context)),
-          const SizedBox(height: AppSpacing.lg),
           DropdownButtonFormField<String>(
             value: _prioritas,
             decoration: const InputDecoration(labelText: 'Prioritas'),
@@ -398,19 +357,11 @@ class _DetailAdminPageState extends State<DetailAdminPage> {
   }
 
   Widget _assignCard(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardTheme.color,
-        borderRadius: AppRadius.rLg,
-        border: Border.all(color: Theme.of(context).dividerTheme.color ?? AppColors.borderLight),
-        boxShadow: AppShadow.card,
-      ),
-      padding: const EdgeInsets.all(AppSpacing.xl),
+    return SectionCard(
+      title: 'Penugasan',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Penugasan', style: AppText.sectionTitle(context)),
-          const SizedBox(height: AppSpacing.lg),
           DropdownButtonFormField<String>(
             value: _selectedTeknisi,
             decoration: const InputDecoration(labelText: 'Teknisi / Admin'),
@@ -446,19 +397,11 @@ class _DetailAdminPageState extends State<DetailAdminPage> {
   }
 
   Widget _auditCard(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardTheme.color,
-        borderRadius: AppRadius.rLg,
-        border: Border.all(color: Theme.of(context).dividerTheme.color ?? AppColors.borderLight),
-        boxShadow: AppShadow.card,
-      ),
-      padding: const EdgeInsets.all(AppSpacing.xl),
+    return SectionCard(
+      title: 'Riwayat Perubahan',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Riwayat Perubahan', style: AppText.sectionTitle(context)),
-          const SizedBox(height: AppSpacing.lg),
           ..._audit.map((log) => Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.sm),
             child: Row(

@@ -58,7 +58,7 @@ class _StudentHomePageState extends State<StudentHomePage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           PageHeader(
-            title: 'Halo, $nama 👋',
+            title: 'Halo, $nama',
             subtitle: kelas != null ? 'Kelas $kelas • Pantau aduan sarana sekolahmu' : 'Pantau aduan sarana sekolahmu',
           ),
 
@@ -67,11 +67,7 @@ class _StudentHomePageState extends State<StudentHomePage> {
             width: double.infinity,
             padding: EdgeInsets.all(isDesktop ? 32 : 24),
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [Color(0xFF4F46E5), Color(0xFF6366F1), Color(0xFF818CF8)],
-              ),
+              gradient: AppGradients.brandDeep,
               borderRadius: AppRadius.rXl,
               boxShadow: AppShadow.raised,
             ),
@@ -106,12 +102,16 @@ class _StudentHomePageState extends State<StudentHomePage> {
           const SizedBox(height: AppSpacing.xl),
 
           // Stats
-          Wrap(
-            spacing: AppSpacing.lg,
-            runSpacing: AppSpacing.lg,
+          ResponsiveGrid(
+            minTileWidth: 190,
             children: [
               StatCard(label: 'Total Aduan', value: '$total', icon: Icons.assignment_outlined, color: AppColors.primary),
-              StatCard(label: 'Menunggu', value: '$menunggu', icon: Icons.schedule_rounded, color: AppColors.textMutedLight),
+              StatCard(
+                label: 'Menunggu',
+                value: '$menunggu',
+                icon: Icons.schedule_rounded,
+                color: AppText.muted(context).color ?? AppColors.textMutedLight,
+              ),
               StatCard(label: 'Diproses', value: '$proses', icon: Icons.engineering_outlined, color: AppColors.warning),
               StatCard(label: 'Selesai', value: '$selesai', icon: Icons.check_circle_outline, color: AppColors.success),
             ],
@@ -125,8 +125,20 @@ class _StudentHomePageState extends State<StudentHomePage> {
             spacing: AppSpacing.lg,
             runSpacing: AppSpacing.lg,
             children: [
-              _actionCard(context, Icons.assignment_outlined, 'Aduan Saya', 'Lihat status & feedback', '/app/complaints'),
-              _actionCard(context, Icons.person_outline, 'Profil', 'Kelola akun & logout', '/app/profile'),
+              SizedBox(
+                width: 260,
+                child: HoverCard(
+                  onTap: () => context.go('/app/complaints'),
+                  child: _actionContent(context, Icons.assignment_outlined, 'Aduan Saya', 'Lihat status & feedback'),
+                ),
+              ),
+              SizedBox(
+                width: 260,
+                child: HoverCard(
+                  onTap: () => context.go('/app/profile'),
+                  child: _actionContent(context, Icons.person_outline, 'Profil', 'Kelola akun & logout'),
+                ),
+              ),
             ],
           ),
           const SizedBox(height: AppSpacing.xl),
@@ -178,49 +190,34 @@ class _StudentHomePageState extends State<StudentHomePage> {
     );
   }
 
-  Widget _actionCard(BuildContext context, IconData icon, String title, String subtitle, String route) {
-    return SizedBox(
-      width: 260,
-      child: GestureDetector(
-        onTap: () => context.go(route),
-        child: Container(
-          padding: const EdgeInsets.all(AppSpacing.xl),
-          decoration: BoxDecoration(
-            color: Theme.of(context).cardTheme.color,
-            borderRadius: AppRadius.rLg,
-            border: Border.all(color: Theme.of(context).dividerTheme.color ?? AppColors.borderLight),
-            boxShadow: AppShadow.card,
-          ),
-          child: Row(
+  Widget _actionContent(BuildContext context, IconData icon, String title, String subtitle) {
+    return Row(
+      children: [
+        Container(
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(gradient: AppGradients.brand, borderRadius: AppRadius.rMd),
+          child: Icon(icon, color: Colors.white),
+        ),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(color: AppColors.primary.withOpacity(0.10), borderRadius: AppRadius.rMd),
-                child: Icon(icon, color: AppColors.primary),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title, style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-                    const SizedBox(height: 2),
-                    Text(subtitle, style: AppText.muted(context, base: Theme.of(context).textTheme.bodySmall)),
-                  ],
-                ),
-              ),
-              Icon(Icons.chevron_right_rounded, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.3)),
+              Text(title, style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+              const SizedBox(height: 2),
+              Text(subtitle, style: AppText.muted(context, base: Theme.of(context).textTheme.bodySmall)),
             ],
           ),
         ),
-      ),
+        Icon(Icons.chevron_right_rounded, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.3)),
+      ],
     );
   }
 
   Widget _complaintTile(BuildContext context, Aspirasi a) {
-    final nis = context.read<AuthProvider>().profile?['nis'] ?? '';
-    return GestureDetector(
+    return InkWell(
       onTap: () => context.push('/app/complaints/${a.id}'),
+      borderRadius: AppRadius.rMd,
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.md),
         child: Row(

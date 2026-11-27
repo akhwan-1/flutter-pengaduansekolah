@@ -48,32 +48,39 @@ class SettingsPage extends StatelessWidget {
                     ];
                     Widget tile((ThemeMode, IconData, String) o) {
                       final sel = current == o.$1;
+                      final border = sel
+                          ? AppColors.primary
+                          : Theme.of(context).dividerTheme.color ?? AppColors.borderLight;
                       return Expanded(
-                        child: GestureDetector(
-                          onTap: () => controller.set(o.$1),
-                          child: Container(
-                            margin: wide ? const EdgeInsets.only(right: 12) : const EdgeInsets.only(bottom: 10),
-                            padding: const EdgeInsets.symmetric(vertical: 18),
-                            decoration: BoxDecoration(
-                              color: sel ? AppColors.primary.withOpacity(0.08) : Theme.of(context).cardTheme.color,
+                        child: Padding(
+                          padding: wide
+                              ? const EdgeInsets.only(right: 12)
+                              : const EdgeInsets.only(bottom: 10),
+                          child: Material(
+                            color: sel ? AppColors.primary.withOpacity(0.08) : Theme.of(context).cardTheme.color,
+                            shape: RoundedRectangleBorder(
                               borderRadius: AppRadius.rMd,
-                              border: Border.all(
-                                color: sel ? AppColors.primary : Theme.of(context).dividerTheme.color ?? AppColors.borderLight,
-                                width: sel ? 1.5 : 1,
-                              ),
+                              side: BorderSide(color: border, width: sel ? 1.5 : 1),
                             ),
-                            child: Column(
-                              children: [
-                                Icon(o.$2, color: sel ? AppColors.primary : AppColors.textMutedLight, size: 26),
-                                const SizedBox(height: 8),
-                                Text(
-                                  o.$3,
-                                  style: TextStyle(
-                                    fontWeight: sel ? FontWeight.w700 : FontWeight.w500,
-                                    color: sel ? AppColors.primary : null,
-                                  ),
+                            child: InkWell(
+                              onTap: () => controller.set(o.$1),
+                              borderRadius: AppRadius.rMd,
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 18),
+                                child: Column(
+                                  children: [
+                                    Icon(o.$2, color: sel ? AppColors.primary : AppText.muted(context).color, size: 26),
+                                    const SizedBox(height: 8),
+                                    Text(
+                                      o.$3,
+                                      style: TextStyle(
+                                        fontWeight: sel ? FontWeight.w700 : FontWeight.w500,
+                                        color: sel ? AppColors.primary : null,
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                              ],
+                              ),
                             ),
                           ),
                         ),
@@ -208,7 +215,7 @@ class _AuditSectionState extends State<_AuditSection> {
                       Icon(
                         e.action == 'delete' ? Icons.delete_outline : Icons.edit_outlined,
                         size: 16,
-                        color: AppColors.textMutedLight,
+                        color: AppText.muted(context).color,
                       ),
                       const SizedBox(width: 10),
                       Expanded(
@@ -220,7 +227,7 @@ class _AuditSectionState extends State<_AuditSection> {
                               style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                             ),
                             Text(
-                              '${e.actor ?? 'system'} • ${_time(e.createdAt.toLocal())}',
+                              '${e.actor ?? 'system'} â€¢ ${_time(e.createdAt.toLocal())}',
                               style: AppText.muted(context, base: Theme.of(context).textTheme.bodySmall),
                             ),
                           ],

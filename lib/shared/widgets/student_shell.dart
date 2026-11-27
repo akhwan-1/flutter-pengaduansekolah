@@ -1,7 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 import '../../core/theme.dart';
 import '../../core/tokens.dart';
+import '../../features/auth/auth_provider.dart';
+import 'logo.dart';
+import 'shell_top_bar.dart';
+import 'side_nav.dart';
 
 class StudentShell extends StatelessWidget {
   final Widget child;
@@ -26,20 +31,40 @@ class StudentShell extends StatelessWidget {
     final width = MediaQuery.of(context).size.width;
     final loc = GoRouterState.of(context).uri.path;
     final idx = _index(loc);
+    final canPop = GoRouter.of(context).canPop();
 
     if (width >= AppBreakpoint.tablet) {
       final isDesktop = width >= AppBreakpoint.desktop;
       return Scaffold(
         body: Row(
           children: [
-            _Sidebar(width: isDesktop ? 248 : 84, compact: !isDesktop, idx: idx),
-            Expanded(child: child),
+            _Sidebar(width: isDesktop ? 256 : 84, compact: !isDesktop, idx: idx),
+            Expanded(
+              child: Column(
+                children: [
+                  ShellTopBar(
+                    leading: canPop ? const ShellBackButton() : null,
+                    actions: shellActions(context),
+                  ),
+                  Expanded(child: child),
+                ],
+              ),
+            ),
           ],
         ),
       );
     }
 
     return Scaffold(
+      appBar: ShellTopBar(
+        leading: canPop
+            ? const ShellBackButton()
+            : const Padding(
+                padding: EdgeInsets.only(left: AppSpacing.sm),
+                child: LogoMark(size: 26),
+              ),
+        actions: shellActions(context),
+      ),
       body: child,
       bottomNavigationBar: NavigationBar(
         selectedIndex: idx,
@@ -53,6 +78,7 @@ class StudentShell extends StatelessWidget {
               icon: Icon(it.$2),
               selectedIcon: Icon(it.$1, color: AppColors.primary),
               label: it.$3,
+              tooltip: it.$3,
             ),
         ],
       ),
@@ -68,112 +94,61 @@ class _Sidebar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final auth = context.watch<AuthProvider>();
+    final p = auth.profile ?? const <String, dynamic>{};
+    final nama = (p['nama'] as String?) ?? 'Akun Siswa';
+    final kelas = p['kelas'] as String?;
+    final subtitle = kelas != null && kelas.isNotEmpty ? 'Kelas $kelas' : 'Siswa';
+
     return Container(
       width: width,
       decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF4F46E5), Color(0xFF4338CA), Color(0xFF3730A3)],
-        ),
+        gradient: AppGradients.brandDeep,
+        border: Border(right: BorderSide(color: Color(0x1FFFFFFF))),
       ),
       child: Column(
         children: [
-          const SizedBox(height: 28),
+          const SizedBox(height: AppSpacing.xl),
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: compact ? 18 : 20),
+            padding: EdgeInsets.symmetric(horizontal: compact ? 16 : AppSpacing.xl),
             child: compact
-                ? Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(color: Colors.white.withOpacity(0.15), borderRadius: AppRadius.rMd),
-                    child: const Icon(Icons.school_rounded, color: Colors.white, size: 24),
-                  )
-                : const Row(
-                    children: [
-                      Icon(Icons.school_rounded, color: Colors.white, size: 28),
-                      SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('Pengaduan', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 17, height: 1.1)),
-                            Text('Sarana Sekolah', style: TextStyle(color: Colors.white70, fontSize: 12)),
-                          ],
-                        ),
-                      ),
-                    ],
+                ? const LogoMark(size: 38, tone: LogoTone.white)
+                : const AppLogo(
+                    markSize: 38,
+                    tone: LogoTone.white,
+                    label: 'Pengaduan',
+                    tagline: 'Sarana Sekolah',
+                    textColor: Colors.white,
+                    taglineColor: Colors.white70,
+                    spacing: 12,
                   ),
           ),
-          const SizedBox(height: 36),
+          const SizedBox(height: AppSpacing.xxl),
+          if (!compact) const SideNavSectionLabel(text: 'MENU'),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
               children: [
                 for (var i = 0; i < StudentShell._items.length; i++)
-                  _navItem(context, i, StudentShell._items[i]),
+                  SideNavItem(
+                    icon: StudentShell._items[i].$2,
+                    activeIcon: StudentShell._items[i].$1,
+                    label: StudentShell._items[i].$3,
+                    selected: i == idx,
+                    compact: compact,
+                    onTap: () => context.go(StudentShell._items[i].$4),
+                  ),
               ],
             ),
           ),
-          if (!compact)
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: GestureDetector(
-                onTap: () => context.go('/app/profile'),
-                child: Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.12),
-                    borderRadius: AppRadius.rMd,
-                  ),
-                  child: const Row(
-                    children: [
-                      CircleAvatar(radius: 16, backgroundColor: Colors.white24, child: Icon(Icons.person, color: Colors.white, size: 18)),
-                      SizedBox(width: 10),
-                      Expanded(child: Text('Akun Siswa', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13))),
-                      Icon(Icons.chevron_right, color: Colors.white70, size: 18),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          const SizedBox(height: 8),
-        ],
-      ),
-    );
-  }
-
-  Widget _navItem(BuildContext context, int i, (IconData, IconData, String, String) item) {
-    final selected = i == idx;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Material(
-        color: selected ? Colors.white.withOpacity(0.18) : Colors.transparent,
-        borderRadius: AppRadius.rMd,
-        child: GestureDetector(
-          onTap: () => context.go(item.$4),
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: compact ? 12 : 14, vertical: 12),
-            child: compact
-                ? Icon(selected ? item.$1 : item.$2, color: Colors.white, size: 22)
-                : Row(
-                    children: [
-                      Icon(selected ? item.$1 : item.$2, color: Colors.white, size: 21),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          item.$3,
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                            fontSize: 14,
-                          ),
-                        ),
-                      ),
-                      if (selected) Container(width: 4, height: 4, decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle)),
-                    ],
-                  ),
+          SideNavAccount(
+            icon: Icons.person_rounded,
+            title: nama,
+            subtitle: compact ? null : subtitle,
+            compact: compact,
+            onTap: () => context.go('/app/profile'),
           ),
-        ),
+        ],
       ),
     );
   }

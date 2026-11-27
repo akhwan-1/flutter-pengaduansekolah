@@ -109,13 +109,8 @@ class _KategoriPageState extends State<KategoriPage> {
               ),
             )
           else
-            Container(
-              decoration: BoxDecoration(
-                color: Theme.of(context).cardTheme.color,
-                borderRadius: AppRadius.rLg,
-                border: Border.all(color: Theme.of(context).dividerTheme.color ?? AppColors.borderLight),
-                boxShadow: AppShadow.card,
-              ),
+            SectionCard(
+              padding: EdgeInsets.zero,
               clipBehavior: Clip.antiAlias,
               child: Column(
                 children: [

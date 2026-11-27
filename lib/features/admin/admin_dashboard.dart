@@ -49,6 +49,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
     final selesai = (_m['selesai'] as num?)?.toInt() ?? _items.where((e) => e.status == AppConstants.statusSelesai).length;
     final overdue = (_m['overdue'] as num?)?.toInt() ?? 0;
     final avgHours = (_m['avg_resolution_hours'] as num?)?.toDouble() ?? 0.0;
+    final muted = AppText.muted(context).color ?? AppColors.textMutedLight;
 
     return AppPage(
       child: Column(
@@ -71,12 +72,11 @@ class _AdminDashboardState extends State<AdminDashboard> {
           ),
 
           // KPI grid
-          Wrap(
-            spacing: AppSpacing.lg,
-            runSpacing: AppSpacing.lg,
+          ResponsiveGrid(
+            minTileWidth: 200,
             children: [
               StatCard(label: 'Total Aduan', value: '$total', icon: Icons.inbox_outlined, color: AppColors.primary),
-              StatCard(label: 'Menunggu', value: '$menunggu', icon: Icons.schedule_rounded, color: AppColors.textMutedLight, hint: menunggu > 0 ? 'Perlu ditinjau' : null),
+              StatCard(label: 'Menunggu', value: '$menunggu', icon: Icons.schedule_rounded, color: muted, hint: menunggu > 0 ? 'Perlu ditinjau' : null),
               StatCard(label: 'Diproses', value: '$proses', icon: Icons.engineering_outlined, color: AppColors.warning),
               StatCard(label: 'Selesai', value: '$selesai', icon: Icons.check_circle_outline, color: AppColors.success),
               StatCard(label: 'Overdue (SLA)', value: '$overdue', icon: Icons.warning_amber_rounded, color: overdue > 0 ? AppColors.danger : AppColors.success, hint: overdue > 0 ? 'Lewat batas' : 'Aman'),
@@ -89,7 +89,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
           LayoutBuilder(
             builder: (context, c) {
               final twoCol = c.maxWidth >= 900;
-              final chart = _chartCard(context, menunggu, proses, selesai);
+              final chart = _chartCard(context, menunggu, proses, selesai, muted);
               final recent = _recentCard(context);
               if (twoCol) {
                 return Row(
@@ -109,9 +109,8 @@ class _AdminDashboardState extends State<AdminDashboard> {
           // Quick actions
           Text('Aksi Cepat', style: AppText.sectionTitle(context)),
           const SizedBox(height: AppSpacing.lg),
-          Wrap(
-            spacing: AppSpacing.lg,
-            runSpacing: AppSpacing.lg,
+          ResponsiveGrid(
+            minTileWidth: 210,
             children: [
               _quickAction(context, Icons.inbox_outlined, 'Kelola Aduan', '/admin/complaints'),
               _quickAction(context, Icons.people_outline, 'Pengguna', '/admin/users'),
@@ -125,25 +124,13 @@ class _AdminDashboardState extends State<AdminDashboard> {
     );
   }
 
-  Widget _chartCard(BuildContext context, int menunggu, int proses, int selesai) {
+  Widget _chartCard(BuildContext context, int menunggu, int proses, int selesai, Color muted) {
     final total = menunggu + proses + selesai;
-    return Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardTheme.color,
-        borderRadius: AppRadius.rLg,
-        border: Border.all(color: Theme.of(context).dividerTheme.color ?? AppColors.borderLight),
-        boxShadow: AppShadow.card,
-      ),
-      padding: const EdgeInsets.all(AppSpacing.xl),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('Distribusi Status', style: AppText.sectionTitle(context)),
-          const SizedBox(height: AppSpacing.lg),
-          if (total == 0)
-            const EmptyState(title: 'Belum ada data', icon: Icons.pie_chart_outline)
-          else
-            SizedBox(
+    return SectionCard(
+      title: 'Distribusi Status',
+      child: total == 0
+          ? const EmptyState(title: 'Belum ada data', icon: Icons.pie_chart_outline)
+          : SizedBox(
               height: 200,
               child: Row(
                 children: [
@@ -154,7 +141,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
                         centerSpaceRadius: 44,
                         sections: [
                           if (menunggu > 0)
-                            PieChartSectionData(value: menunggu.toDouble(), color: AppColors.textMutedLight, title: '$menunggu', radius: 52, titleStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13)),
+                            PieChartSectionData(value: menunggu.toDouble(), color: muted, title: '$menunggu', radius: 52, titleStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13)),
                           if (proses > 0)
                             PieChartSectionData(value: proses.toDouble(), color: AppColors.warning, title: '$proses', radius: 52, titleStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13)),
                           if (selesai > 0)
@@ -168,7 +155,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _legend(AppColors.textMutedLight, 'Menunggu', menunggu),
+                      _legend(muted, 'Menunggu', menunggu),
                       _legend(AppColors.warning, 'Proses', proses),
                       _legend(AppColors.success, 'Selesai', selesai),
                     ],
@@ -176,8 +163,6 @@ class _AdminDashboardState extends State<AdminDashboard> {
                 ],
               ),
             ),
-        ],
-      ),
     );
   }
 
@@ -195,92 +180,66 @@ class _AdminDashboardState extends State<AdminDashboard> {
 
   Widget _recentCard(BuildContext context) {
     final recent = _items.take(5).toList();
-    return Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardTheme.color,
-        borderRadius: AppRadius.rLg,
-        border: Border.all(color: Theme.of(context).dividerTheme.color ?? AppColors.borderLight),
-        boxShadow: AppShadow.card,
-      ),
-      padding: const EdgeInsets.all(AppSpacing.xl),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(children: [
-            Expanded(child: Text('Aduan Terbaru', style: AppText.sectionTitle(context))),
-            TextButton(onPressed: () => context.go('/admin/complaints'), child: const Text('Lihat semua →')),
-          ]),
-          const SizedBox(height: AppSpacing.sm),
-          if (_loading)
-            const LoadingSkeleton(lines: 4, height: 44)
-          else if (recent.isEmpty)
-            const EmptyState(title: 'Belum ada aduan', icon: Icons.inbox_outlined)
-          else
-            Column(
-              children: recent.map((a) => GestureDetector(
-                onTap: () => context.push('/admin/complaints/${a.id}').then((_) => _load()),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 38,
-                        height: 38,
-                        decoration: BoxDecoration(color: AppColors.primary.withOpacity(0.08), borderRadius: AppRadius.rMd),
-                        child: const Icon(Icons.report_gmailerrorred_outlined, size: 19, color: AppColors.primary),
+    return SectionCard(
+      title: 'Aduan Terbaru',
+      trailing: TextButton(onPressed: () => context.go('/admin/complaints'), child: const Text('Lihat semua →')),
+      child: _loading
+          ? const LoadingSkeleton(lines: 4, height: 44)
+          : recent.isEmpty
+              ? const EmptyState(title: 'Belum ada aduan', icon: Icons.inbox_outlined)
+              : Column(
+                  children: recent.map((a) => InkWell(
+                    onTap: () => context.push('/admin/complaints/${a.id}').then((_) => _load()),
+                    borderRadius: AppRadius.rMd,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 38,
+                            height: 38,
+                            decoration: BoxDecoration(color: AppColors.primary.withOpacity(0.08), borderRadius: AppRadius.rMd),
+                            child: const Icon(Icons.report_gmailerrorred_outlined, size: 19, color: AppColors.primary),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('#${a.id} • ${a.keterangan}', maxLines: 1, overflow: TextOverflow.ellipsis,
+                                    style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
+                                const SizedBox(height: 2),
+                                Text('${a.namaSiswa ?? a.nis} • ${a.namaKategori ?? '-'}',
+                                    maxLines: 1, overflow: TextOverflow.ellipsis,
+                                    style: AppText.muted(context, base: Theme.of(context).textTheme.bodySmall)),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          StatusBadge(status: a.status),
+                        ],
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('#${a.id} • ${a.keterangan}', maxLines: 1, overflow: TextOverflow.ellipsis,
-                                style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
-                            const SizedBox(height: 2),
-                            Text('${a.namaSiswa ?? a.nis} • ${a.namaKategori ?? '-'}',
-                                maxLines: 1, overflow: TextOverflow.ellipsis,
-                                style: AppText.muted(context, base: Theme.of(context).textTheme.bodySmall)),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      StatusBadge(status: a.status),
-                    ],
-                  ),
+                    ),
+                  )).toList(),
                 ),
-              )).toList(),
-            ),
-        ],
-      ),
     );
   }
 
   Widget _quickAction(BuildContext context, IconData icon, String label, String route) {
-    return SizedBox(
-      width: 200,
-      child: GestureDetector(
-        onTap: () => context.go(route),
-        child: Container(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          decoration: BoxDecoration(
-            color: Theme.of(context).cardTheme.color,
-            borderRadius: AppRadius.rLg,
-            border: Border.all(color: Theme.of(context).dividerTheme.color ?? AppColors.borderLight),
-            boxShadow: AppShadow.card,
+    return HoverCard(
+      onTap: () => context.go(route),
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(gradient: AppGradients.brand, borderRadius: AppRadius.rMd),
+            child: Icon(icon, color: Colors.white, size: 20),
           ),
-          child: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(color: AppColors.primary.withOpacity(0.10), borderRadius: AppRadius.rMd),
-                child: Icon(icon, color: AppColors.primary, size: 20),
-              ),
-              const SizedBox(width: 12),
-              Expanded(child: Text(label, style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700))),
-              Icon(Icons.chevron_right_rounded, size: 18, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.3)),
-            ],
-          ),
-        ),
+          const SizedBox(width: 12),
+          Expanded(child: Text(label, style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700))),
+          Icon(Icons.chevron_right_rounded, size: 18, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.3)),
+        ],
       ),
     );
   }

@@ -77,13 +77,7 @@ class _ComplaintsPageState extends State<ComplaintsPage> {
           ),
 
           // Filter bar
-          Container(
-            decoration: BoxDecoration(
-              color: Theme.of(context).cardTheme.color,
-              borderRadius: AppRadius.rLg,
-              border: Border.all(color: Theme.of(context).dividerTheme.color ?? AppColors.borderLight),
-              boxShadow: AppShadow.card,
-            ),
+          SectionCard(
             padding: const EdgeInsets.all(AppSpacing.lg),
             child: Wrap(
               spacing: AppSpacing.md,
@@ -165,57 +159,110 @@ class _ComplaintsPageState extends State<ComplaintsPage> {
   }
 
   Widget _table(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardTheme.color,
-        borderRadius: AppRadius.rLg,
-        border: Border.all(color: Theme.of(context).dividerTheme.color ?? AppColors.borderLight),
-        boxShadow: AppShadow.card,
-      ),
+    const minTableWidth = 980.0;
+    return SectionCard(
+      padding: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: DataTable(
-          columnSpacing: 28,
-          headingRowHeight: 52,
-          dataRowMinHeight: 56,
-          dataRowMaxHeight: 56,
-          columns: const [
-            DataColumn(label: Text('ID', style: TextStyle(fontWeight: FontWeight.w700))),
-            DataColumn(label: Text('Siswa', style: TextStyle(fontWeight: FontWeight.w700))),
-            DataColumn(label: Text('Kategori', style: TextStyle(fontWeight: FontWeight.w700))),
-            DataColumn(label: Text('Lokasi', style: TextStyle(fontWeight: FontWeight.w700))),
-            DataColumn(label: Text('Status', style: TextStyle(fontWeight: FontWeight.w700))),
-            DataColumn(label: Text('Progres', style: TextStyle(fontWeight: FontWeight.w700))),
-            DataColumn(label: Text('Aksi', style: TextStyle(fontWeight: FontWeight.w700))),
-          ],
-          rows: _filtered.map((a) {
-            return DataRow(
-              cells: [
-                DataCell(Text('#${a.id}', style: const TextStyle(fontWeight: FontWeight.w600))),
-                DataCell(Text(a.namaSiswa ?? a.nis)),
-                DataCell(Text(a.namaKategori ?? '-')),
-                DataCell(SizedBox(width: 140, child: Text(a.lokasi, maxLines: 1, overflow: TextOverflow.ellipsis))),
-                DataCell(StatusBadge(status: a.status)),
-                DataCell(SizedBox(width: 110, child: Row(children: [
-                  Expanded(
-                    child: ClipRRect(
-                      borderRadius: AppRadius.rPill,
-                      child: LinearProgressIndicator(value: a.progress / 100, minHeight: 6),
+      child: LayoutBuilder(
+        builder: (context, c) {
+          final needScroll = c.maxWidth < minTableWidth;
+          final table = SizedBox(
+            width: needScroll ? minTableWidth : double.infinity,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Container(
+                  height: 52,
+                  color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: Row(
+                    children: [
+                      _head(context, 'ID', 1),
+                      _head(context, 'Siswa', 3),
+                      _head(context, 'Kategori', 2),
+                      _head(context, 'Lokasi', 3),
+                      _head(context, 'Status', 2),
+                      _head(context, 'Progres', 2),
+                      _head(context, 'Aksi', 2, alignEnd: true),
+                    ],
+                  ),
+                ),
+                const Divider(height: 1),
+                for (final a in _filtered) ...[
+                  InkWell(
+                    onTap: () => _openDetail(a.id),
+                    child: Container(
+                      height: 56,
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      child: Row(
+                        children: [
+                          _cell(Text('#${a.id}', style: const TextStyle(fontWeight: FontWeight.w700)), 1),
+                          _cell(Text(a.namaSiswa ?? a.nis, maxLines: 1, overflow: TextOverflow.ellipsis), 3),
+                          _cell(Text(a.namaKategori ?? '-', maxLines: 1, overflow: TextOverflow.ellipsis), 2),
+                          _cell(Text(a.lokasi, maxLines: 1, overflow: TextOverflow.ellipsis), 3),
+                          _cell(StatusBadge(status: a.status), 2),
+                          _cell(
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: ClipRRect(
+                                    borderRadius: AppRadius.rPill,
+                                    child: LinearProgressIndicator(value: a.progress / 100, minHeight: 6),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Text('${a.progress}%', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                              ],
+                            ),
+                            2,
+                          ),
+                          Expanded(
+                            flex: 2,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 8),
+                              child: Align(
+                                alignment: Alignment.centerRight,
+                                child: TextButton.icon(
+                                  onPressed: () => _openDetail(a.id),
+                                  icon: const Icon(Icons.open_in_new_rounded, size: 16),
+                                  label: const Text('Detail'),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                  const SizedBox(width: 6),
-                  Text('${a.progress}%', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-                ]))),
-                DataCell(TextButton.icon(
-                  onPressed: () => _openDetail(a.id),
-                  icon: const Icon(Icons.open_in_new_rounded, size: 16),
-                  label: const Text('Detail'),
-                )),
+                  const Divider(height: 1),
+                ],
               ],
-            );
-          }).toList(),
-        ),
+            ),
+          );
+          return needScroll
+              ? SingleChildScrollView(scrollDirection: Axis.horizontal, child: table)
+              : table;
+        },
+      ),
+    );
+  }
+
+  Widget _head(BuildContext context, String label, int flex, {bool alignEnd = false}) {
+    return Expanded(
+      flex: flex,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        child: Text(label, style: AppText.label(context, strong: true), textAlign: alignEnd ? TextAlign.right : TextAlign.left),
+      ),
+    );
+  }
+
+  Widget _cell(Widget child, int flex) {
+    return Expanded(
+      flex: flex,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        child: child,
       ),
     );
   }
@@ -225,46 +272,38 @@ class _ComplaintsPageState extends State<ComplaintsPage> {
       children: _filtered.map((a) {
         return Padding(
           padding: const EdgeInsets.only(bottom: AppSpacing.md),
-          child: GestureDetector(
+          child: HoverCard(
             onTap: () => _openDetail(a.id),
-            child: Container(
-              decoration: BoxDecoration(
-                color: Theme.of(context).cardTheme.color,
-                borderRadius: AppRadius.rLg,
-                border: Border.all(color: Theme.of(context).dividerTheme.color ?? AppColors.borderLight),
-                boxShadow: AppShadow.card,
-              ),
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(children: [
-                    Text('#${a.id}', style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.primary)),
-                    const Spacer(),
-                    StatusBadge(status: a.status),
-                  ]),
-                  const SizedBox(height: 8),
-                  Text(a.keterangan, maxLines: 2, overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 4),
-                  Text('${a.namaSiswa ?? a.nis} • ${a.namaKategori ?? '-'} • ${a.lokasi}',
-                      maxLines: 1, overflow: TextOverflow.ellipsis,
-                      style: AppText.muted(context, base: Theme.of(context).textTheme.bodySmall)),
-                  const SizedBox(height: 12),
-                  Row(children: [
-                    Expanded(
-                      child: ClipRRect(
-                        borderRadius: AppRadius.rPill,
-                        child: LinearProgressIndicator(value: a.progress / 100, minHeight: 6),
-                      ),
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(children: [
+                  Text('#${a.id}', style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.primary)),
+                  const Spacer(),
+                  StatusBadge(status: a.status),
+                ]),
+                const SizedBox(height: 8),
+                Text(a.keterangan, maxLines: 2, overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
+                const SizedBox(height: 4),
+                Text('${a.namaSiswa ?? a.nis} • ${a.namaKategori ?? '-'} • ${a.lokasi}',
+                    maxLines: 1, overflow: TextOverflow.ellipsis,
+                    style: AppText.muted(context, base: Theme.of(context).textTheme.bodySmall)),
+                const SizedBox(height: 12),
+                Row(children: [
+                  Expanded(
+                    child: ClipRRect(
+                      borderRadius: AppRadius.rPill,
+                      child: LinearProgressIndicator(value: a.progress / 100, minHeight: 6),
                     ),
-                    const SizedBox(width: 8),
-                    Text('${a.progress}%', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-                    const SizedBox(width: 8),
-                    Icon(Icons.chevron_right_rounded, size: 20, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.3)),
-                  ]),
-                ],
-              ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text('${a.progress}%', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                  const SizedBox(width: 8),
+                  Icon(Icons.chevron_right_rounded, size: 20, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.3)),
+                ]),
+              ],
             ),
           ),
         );

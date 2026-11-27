@@ -2,6 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/theme.dart';
 import '../../core/tokens.dart';
+import 'logo.dart';
+import 'shell_top_bar.dart';
+import 'side_nav.dart';
 
 class AdminShell extends StatelessWidget {
   final Widget child;
@@ -28,6 +31,8 @@ class AdminShell extends StatelessWidget {
     final width = MediaQuery.of(context).size.width;
     final loc = GoRouterState.of(context).uri.path;
     final idx = _index(loc);
+    final canPop = GoRouter.of(context).canPop();
+    final actions = shellActions(context, profileRoute: '/admin/settings');
 
     if (width >= AppBreakpoint.tablet) {
       final isDesktop = width >= AppBreakpoint.desktop;
@@ -35,22 +40,38 @@ class AdminShell extends StatelessWidget {
         body: Row(
           children: [
             _AdminSidebar(width: isDesktop ? 260 : 84, compact: !isDesktop, idx: idx),
-            Expanded(child: child),
+            Expanded(
+              child: Column(
+                children: [
+                  ShellTopBar(
+                    leading: canPop ? const ShellBackButton() : null,
+                    actions: actions,
+                  ),
+                  Expanded(child: child),
+                ],
+              ),
+            ),
           ],
         ),
       );
     }
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Admin Panel'),
-        leading: Builder(
-          builder: (ctx) => IconButton(
-            icon: const Icon(Icons.menu_rounded),
-            tooltip: 'Buka menu',
-            onPressed: () => Scaffold.of(ctx).openDrawer(),
-          ),
+      appBar: ShellTopBar(
+        leading: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Builder(
+              builder: (ctx) => IconButton(
+                icon: const Icon(Icons.menu_rounded),
+                tooltip: 'Buka menu',
+                onPressed: () => Scaffold.of(ctx).openDrawer(),
+              ),
+            ),
+            if (canPop) const ShellBackButton(),
+          ],
         ),
+        actions: actions,
       ),
       drawer: _AdminDrawer(idx: idx),
       body: child,
@@ -70,71 +91,47 @@ class _AdminDrawer extends StatelessWidget {
           Container(
             width: double.infinity,
             padding: const EdgeInsets.fromLTRB(20, 40, 20, 24),
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                colors: [Color(0xFF1E293B), Color(0xFF0F172A)],
-              ),
-            ),
-            child: const Row(
+            decoration: const BoxDecoration(gradient: AppGradients.adminSide),
+            child: Row(
               children: [
-                Icon(Icons.admin_panel_settings_rounded, color: Colors.white, size: 30),
-                SizedBox(width: 12),
+                const LogoMark(size: 30, tone: LogoTone.white),
+                const SizedBox(width: 12),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Admin Panel', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 17)),
-                    Text('Pengaduan Sarana Sekolah', style: TextStyle(color: Colors.white60, fontSize: 12)),
+                    const Text('Pengaduan Sekolah',
+                        style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16)),
+                    const Text('Panel Administrator',
+                        style: TextStyle(color: Colors.white60, fontSize: 12)),
                   ],
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.sm),
+          const SideNavSectionLabel(text: 'MENU', onDark: false),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.symmetric(horizontal: 10),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
               children: [
                 for (var i = 0; i < AdminShell._items.length; i++)
-                  _drawerItem(context, i, AdminShell._items[i]),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _drawerItem(BuildContext context, int i, (IconData, IconData, String, String) item) {
-    final selected = i == idx;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 3),
-      child: Material(
-        color: selected ? AppColors.primary.withOpacity(0.10) : Colors.transparent,
-        borderRadius: AppRadius.rMd,
-        child: GestureDetector(
-          onTap: () {
-            Navigator.pop(context);
-            context.go(item.$4);
-          },
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-            child: Row(
-              children: [
-                Icon(selected ? item.$1 : item.$2, color: selected ? AppColors.primary : AppColors.textMutedLight, size: 21),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    item.$3,
-                    style: TextStyle(
-                      color: selected ? AppColors.primary : null,
-                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                    ),
+                  SideNavItem(
+                    icon: AdminShell._items[i].$2,
+                    activeIcon: AdminShell._items[i].$1,
+                    label: AdminShell._items[i].$3,
+                    selected: i == idx,
+                    onDark: false,
+                    showDot: false,
+                    onTap: () {
+                      Navigator.pop(context);
+                      context.go(AdminShell._items[i].$4);
+                    },
                   ),
-                ),
               ],
             ),
           ),
-        ),
+          const SizedBox(height: AppSpacing.sm),
+        ],
       ),
     );
   }
@@ -151,123 +148,53 @@ class _AdminSidebar extends StatelessWidget {
     return Container(
       width: width,
       decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF1E293B), Color(0xFF0F172A)],
-        ),
+        gradient: AppGradients.adminSide,
+        border: Border(right: BorderSide(color: Color(0x1FFFFFFF))),
       ),
       child: Column(
         children: [
-          const SizedBox(height: 28),
+          const SizedBox(height: AppSpacing.xl),
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: compact ? 18 : 20),
+            padding: EdgeInsets.symmetric(horizontal: compact ? 16 : AppSpacing.xl),
             child: compact
-                ? Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(color: Colors.white.withOpacity(0.10), borderRadius: AppRadius.rMd),
-                    child: const Icon(Icons.admin_panel_settings_rounded, color: Colors.white, size: 24),
-                  )
-                : const Row(
-                    children: [
-                      Icon(Icons.admin_panel_settings_rounded, color: Colors.white, size: 28),
-                      SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('Admin Panel', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 17, height: 1.1)),
-                            Text('Pengaduan Sarana Sekolah', style: TextStyle(color: Colors.white60, fontSize: 12)),
-                          ],
-                        ),
-                      ),
-                    ],
+                ? const LogoMark(size: 38, tone: LogoTone.white)
+                : const AppLogo(
+                    markSize: 38,
+                    tone: LogoTone.white,
+                    label: 'Pengaduan Sekolah',
+                    tagline: 'Panel Administrator',
+                    textColor: Colors.white,
+                    taglineColor: Colors.white70,
+                    spacing: 12,
                   ),
           ),
-          const SizedBox(height: 36),
-          if (!compact)
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text('MENU', style: TextStyle(color: Colors.white38, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.2)),
-              ),
-            ),
+          const SizedBox(height: AppSpacing.xxl),
+          if (!compact) const SideNavSectionLabel(text: 'MENU'),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
               children: [
                 for (var i = 0; i < AdminShell._items.length; i++)
-                  _navItem(context, i, AdminShell._items[i]),
+                  SideNavItem(
+                    icon: AdminShell._items[i].$2,
+                    activeIcon: AdminShell._items[i].$1,
+                    label: AdminShell._items[i].$3,
+                    selected: i == idx,
+                    compact: compact,
+                    dotColor: AppColors.accent,
+                    onTap: () => context.go(AdminShell._items[i].$4),
+                  ),
               ],
             ),
           ),
-          if (!compact)
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: GestureDetector(
-                onTap: () => context.go('/admin/settings'),
-                child: Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.06),
-                    borderRadius: AppRadius.rMd,
-                    border: Border.all(color: Colors.white12),
-                  ),
-                  child: const Row(
-                    children: [
-                      CircleAvatar(radius: 16, backgroundColor: Colors.white24, child: Icon(Icons.shield_outlined, color: Colors.white, size: 18)),
-                      SizedBox(width: 10),
-                      Expanded(child: Text('Administrator', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13))),
-                      Icon(Icons.chevron_right, color: Colors.white54, size: 18),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          const SizedBox(height: 8),
-        ],
-      ),
-    );
-  }
-
-  Widget _navItem(BuildContext context, int i, (IconData, IconData, String, String) item) {
-    final selected = i == idx;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Material(
-        color: selected ? Colors.white.withOpacity(0.12) : Colors.transparent,
-        borderRadius: AppRadius.rMd,
-        child: GestureDetector(
-          onTap: () => context.go(item.$4),
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: compact ? 12 : 14, vertical: 12),
-            child: compact
-                ? Icon(selected ? item.$1 : item.$2, color: Colors.white, size: 22)
-                : Row(
-                    children: [
-                      Icon(selected ? item.$1 : item.$2, color: selected ? Colors.white : Colors.white70, size: 21),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          item.$3,
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                            fontSize: 14,
-                          ),
-                        ),
-                      ),
-                      if (selected)
-                        Container(
-                          width: 6,
-                          height: 6,
-                          decoration: const BoxDecoration(color: AppColors.accent, shape: BoxShape.circle),
-                        ),
-                    ],
-                  ),
+          SideNavAccount(
+            icon: Icons.shield_outlined,
+            title: 'Administrator',
+            subtitle: compact ? null : 'Kelola aduan sekolah',
+            compact: compact,
+            onTap: () => context.go('/admin/settings'),
           ),
-        ),
+        ],
       ),
     );
   }

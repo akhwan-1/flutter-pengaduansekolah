@@ -118,6 +118,7 @@ class _StatusPageState extends State<StatusPage> {
                   children: [
                     IconButton.filledTonal(
                       onPressed: _showNotifications,
+                      tooltip: 'Notifikasi',
                       icon: const Icon(Icons.notifications_outlined),
                     ),
                     if (unread > 0)
@@ -141,13 +142,7 @@ class _StatusPageState extends State<StatusPage> {
           ),
 
           // Search card
-          Container(
-            decoration: BoxDecoration(
-              color: Theme.of(context).cardTheme.color,
-              borderRadius: AppRadius.rLg,
-              border: Border.all(color: Theme.of(context).dividerTheme.color ?? AppColors.borderLight),
-              boxShadow: AppShadow.card,
-            ),
+          SectionCard(
             padding: const EdgeInsets.all(AppSpacing.lg),
             child: Wrap(
               spacing: AppSpacing.md,
@@ -216,61 +211,52 @@ class _StatusPageState extends State<StatusPage> {
 
   Widget _complaintCard(BuildContext context, Aspirasi a) {
     final created = '${a.createdAt.day.toString().padLeft(2, '0')}/${a.createdAt.month.toString().padLeft(2, '0')}/${a.createdAt.year}';
-    return GestureDetector(
+    return HoverCard(
       onTap: () => context.push('/app/complaints/${a.id}'),
-      child: Container(
-        decoration: BoxDecoration(
-          color: Theme.of(context).cardTheme.color,
-          borderRadius: AppRadius.rLg,
-          border: Border.all(color: Theme.of(context).dividerTheme.color ?? AppColors.borderLight),
-          boxShadow: AppShadow.card,
-        ),
-        padding: const EdgeInsets.all(AppSpacing.xl),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('#${a.id} • ${a.keterangan}', maxLines: 2, overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-                      const SizedBox(height: 4),
-                      Text('${a.namaKategori ?? '-'} • ${a.lokasi}', maxLines: 1, overflow: TextOverflow.ellipsis,
-                          style: AppText.muted(context, base: Theme.of(context).textTheme.bodySmall)),
-                    ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('#${a.id} • ${a.keterangan}', maxLines: 2, overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 4),
+                    Text('${a.namaKategori ?? '-'} • ${a.lokasi}', maxLines: 1, overflow: TextOverflow.ellipsis,
+                        style: AppText.muted(context, base: Theme.of(context).textTheme.bodySmall)),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              StatusBadge(status: a.status),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          Row(
+            children: [
+              Expanded(
+                child: ClipRRect(
+                  borderRadius: AppRadius.rPill,
+                  child: LinearProgressIndicator(
+                    value: a.progress / 100,
+                    minHeight: 7,
+                    backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
                   ),
                 ),
-                const SizedBox(width: 8),
-                StatusBadge(status: a.status),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            Row(
-              children: [
-                Expanded(
-                  child: ClipRRect(
-                    borderRadius: AppRadius.rPill,
-                    child: LinearProgressIndicator(
-                      value: a.progress / 100,
-                      minHeight: 7,
-                      backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Text('${a.progress}%', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12, color: AppColors.primary)),
-                const SizedBox(width: 12),
-                Text(created, style: AppText.muted(context, base: Theme.of(context).textTheme.bodySmall)),
-                const SizedBox(width: 4),
-                Icon(Icons.chevron_right_rounded, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.3)),
-              ],
-            ),
-          ],
-        ),
+              ),
+              const SizedBox(width: 12),
+              Text('${a.progress}%', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12, color: AppColors.primary)),
+              const SizedBox(width: 12),
+              Text(created, style: AppText.muted(context, base: Theme.of(context).textTheme.bodySmall)),
+              const SizedBox(width: 4),
+              Icon(Icons.chevron_right_rounded, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.3)),
+            ],
+          ),
+        ],
       ),
     );
   }

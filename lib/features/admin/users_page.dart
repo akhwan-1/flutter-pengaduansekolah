@@ -76,13 +76,7 @@ class _UsersPageState extends State<UsersPage> {
               IconButton.filledTonal(onPressed: _load, icon: const Icon(Icons.refresh_rounded), tooltip: 'Muat ulang'),
             ],
           ),
-          Container(
-            decoration: BoxDecoration(
-              color: Theme.of(context).cardTheme.color,
-              borderRadius: AppRadius.rLg,
-              border: Border.all(color: Theme.of(context).dividerTheme.color ?? AppColors.borderLight),
-              boxShadow: AppShadow.card,
-            ),
+          SectionCard(
             padding: const EdgeInsets.all(AppSpacing.lg),
             child: TextField(
               onChanged: (v) => setState(() => _query = v.trim()),
@@ -122,13 +116,8 @@ class _UsersPageState extends State<UsersPage> {
             if (_others.isEmpty)
               const SectionCard(child: EmptyState(title: 'Tidak ada pengguna', icon: Icons.search_off))
             else
-              Container(
-                decoration: BoxDecoration(
-                  color: Theme.of(context).cardTheme.color,
-                  borderRadius: AppRadius.rLg,
-                  border: Border.all(color: Theme.of(context).dividerTheme.color ?? AppColors.borderLight),
-                  boxShadow: AppShadow.card,
-                ),
+              SectionCard(
+                padding: EdgeInsets.zero,
                 clipBehavior: Clip.antiAlias,
                 child: Column(
                   children: [
@@ -229,11 +218,11 @@ class _UsersPageState extends State<UsersPage> {
         children: [
           CircleAvatar(
             radius: 18,
-            backgroundColor: role == 'admin' ? AppColors.primary.withOpacity(0.15) : AppColors.accent.withOpacity(0.15),
+            backgroundColor: role == 'admin' ? AppColors.primary.withOpacity(0.15) : AppColors.accentInk.withOpacity(0.15),
             child: Icon(
               role == 'admin' ? Icons.admin_panel_settings_outlined : Icons.person_outline,
               size: 18,
-              color: role == 'admin' ? AppColors.primary : const Color(0xFF0891B2),
+              color: role == 'admin' ? AppColors.primary : AppColors.accentInk,
             ),
           ),
           const SizedBox(width: 12),

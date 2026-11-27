@@ -71,19 +71,24 @@ class SectionCard extends StatelessWidget {
   final String? title;
   final Widget child;
   final Widget? trailing;
+  final Widget? leading;
   final EdgeInsetsGeometry padding;
+  final Clip clipBehavior;
   const SectionCard({
     super.key,
     this.title,
     required this.child,
     this.trailing,
+    this.leading,
     this.padding = const EdgeInsets.all(AppSpacing.xl),
+    this.clipBehavior = Clip.none,
   });
 
   @override
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
+      clipBehavior: clipBehavior,
       decoration: BoxDecoration(
         color: Theme.of(context).cardTheme.color,
         borderRadius: AppRadius.rLg,
@@ -98,6 +103,7 @@ class SectionCard extends StatelessWidget {
           if (title != null) ...[
             Row(
               children: [
+                if (leading != null) ...[leading!, const SizedBox(width: 12)],
                 Expanded(child: Text(title!, style: AppText.sectionTitle(context))),
                 if (trailing != null) trailing!,
               ],
@@ -122,8 +128,7 @@ class StatCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 200,
-      constraints: const BoxConstraints(minWidth: 160),
+      width: double.infinity,
       padding: const EdgeInsets.all(AppSpacing.xl),
       decoration: BoxDecoration(
         color: Theme.of(context).cardTheme.color,
@@ -156,11 +161,110 @@ class StatCard extends StatelessWidget {
   }
 }
 
+/// Grid yang menyesuaikan jumlah kolom dengan lebar kontainer.
+class ResponsiveGrid extends StatelessWidget {
+  final List<Widget> children;
+  final double minTileWidth;
+  final double spacing;
+
+  const ResponsiveGrid({
+    super.key,
+    required this.children,
+    this.minTileWidth = 220,
+    this.spacing = AppSpacing.lg,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    if (children.isEmpty) return const SizedBox.shrink();
+    return LayoutBuilder(
+      builder: (context, c) {
+        final cols = (((c.maxWidth + spacing) / (minTileWidth + spacing)).floor())
+            .clamp(1, children.length);
+        final rows = <List<Widget>>[];
+        for (var i = 0; i < children.length; i += cols) {
+          rows.add(children.sublist(i, i + cols > children.length ? children.length : i + cols));
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var r = 0; r < rows.length; r++)
+              Padding(
+                padding: EdgeInsets.only(bottom: r == rows.length - 1 ? 0 : spacing),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (final w in rows[r]) Expanded(child: w),
+                    for (var i = rows[r].length; i < cols; i++) const Expanded(child: SizedBox()),
+                  ],
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// Kartu konten yang dapat diklik: hover (angkat + bayangan), ripple, fokus.
+class HoverCard extends StatefulWidget {
+  final Widget child;
+  final VoidCallback? onTap;
+  final EdgeInsetsGeometry padding;
+  final BorderRadius? borderRadius;
+
+  const HoverCard({
+    super.key,
+    required this.child,
+    this.onTap,
+    this.padding = const EdgeInsets.all(AppSpacing.xl),
+    this.borderRadius,
+  });
+
+  @override
+  State<HoverCard> createState() => _HoverCardState();
+}
+
+class _HoverCardState extends State<HoverCard> {
+  bool _hover = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = widget.borderRadius ?? AppRadius.rLg;
+    final interactive = widget.onTap != null;
+
+    return MouseRegion(
+      onEnter: interactive ? (_) => setState(() => _hover = true) : null,
+      onExit: interactive ? (_) => setState(() => _hover = false) : null,
+      cursor: interactive ? SystemMouseCursors.click : MouseCursor.defer,
+      child: AnimatedContainer(
+        duration: AppMotion.fast,
+        curve: AppMotion.curve,
+        transform: Matrix4.translationValues(0, _hover ? -3 : 0, 0),
+        decoration: BoxDecoration(
+          color: Theme.of(context).cardTheme.color,
+          borderRadius: radius,
+          border: Border.all(color: Theme.of(context).dividerTheme.color ?? AppColors.borderLight),
+          boxShadow: _hover && interactive ? AppShadow.raisedFor(context) : AppShadow.cardFor(context),
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: widget.onTap,
+            borderRadius: radius,
+            child: Padding(padding: widget.padding, child: widget.child),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class StatusBadge extends StatelessWidget {
   final String status;
   const StatusBadge({super.key, required this.status});
 
-  Color _color() {
+  Color _color(BuildContext context) {
     switch (status) {
       case AppConstants.statusDisetujui:
         return AppColors.success;
@@ -171,7 +275,9 @@ class StatusBadge extends StatelessWidget {
       case AppConstants.statusSelesai:
         return AppColors.primary;
       default:
-        return AppColors.textMutedLight;
+        return Theme.of(context).brightness == Brightness.dark
+            ? AppColors.textMutedDark
+            : AppColors.textMutedLight;
     }
   }
 
@@ -192,7 +298,7 @@ class StatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = _color();
+    final color = _color(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
@@ -318,9 +424,9 @@ class StatusTimeline extends StatelessWidget {
     AppConstants.statusSelesai,
   ];
 
-  Color _colorFor(String s, bool done) {
+  Color _colorFor(BuildContext context, String s, bool done) {
     if (s == AppConstants.statusDitolak) return AppColors.danger;
-    if (!done) return AppColors.borderLight;
+    if (!done) return Theme.of(context).dividerTheme.color ?? AppColors.borderLight;
     switch (s) {
       case AppConstants.statusSelesai:
         return AppColors.success;
@@ -339,12 +445,14 @@ class StatusTimeline extends StatelessWidget {
         ? [..._steps, AppConstants.statusDitolak]
         : _steps;
     final activeIdx = rejected ? steps.length - 1 : currentIdx;
+    final pendingColor = Theme.of(context).dividerTheme.color ?? AppColors.borderLight;
+    final pendingText = AppText.muted(context);
 
     return Column(
       children: List.generate(steps.length, (i) {
         final done = i <= activeIdx && activeIdx >= 0;
         final isCurrent = i == activeIdx;
-        final color = _colorFor(steps[i], done);
+        final color = _colorFor(context, steps[i], done);
         final last = i == steps.length - 1;
         return Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -357,12 +465,12 @@ class StatusTimeline extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: done ? color : Colors.transparent,
                   shape: BoxShape.circle,
-                  border: Border.all(color: done ? color : AppColors.borderLight, width: 2),
+                  border: Border.all(color: done ? color : pendingColor, width: 2),
                 ),
                 child: done ? const Icon(Icons.check, size: 14, color: Colors.white) : null,
               ),
               if (!last)
-                Container(width: 2, height: 26, color: done ? color : AppColors.borderLight),
+                Container(width: 2, height: 26, color: done ? color : pendingColor),
             ]),
             const SizedBox(width: AppSpacing.md),
             Expanded(
@@ -372,7 +480,7 @@ class StatusTimeline extends StatelessWidget {
                   steps[i],
                   style: TextStyle(
                     fontWeight: isCurrent ? FontWeight.w700 : FontWeight.w500,
-                    color: done ? null : AppColors.textMutedLight,
+                    color: done ? null : pendingText.color,
                   ),
                 ),
               ),
@@ -400,47 +508,57 @@ class EvidenceGallery extends StatelessWidget {
   }
 
   Widget _thumb(BuildContext context, String url) {
+    final placeholderColor = Theme.of(context).colorScheme.surfaceContainerHighest;
+    final brokenColor = AppText.muted(context).color;
     return Semantics(
       label: 'Foto bukti aduan',
       button: true,
-      child: GestureDetector(
-      onTap: () => showDialog(
-        context: context,
-        builder: (_) => Dialog(
-          backgroundColor: Colors.transparent,
-          child: ClipRRect(
-            borderRadius: AppRadius.rLg,
-            child: InteractiveViewer(
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          borderRadius: AppRadius.rMd,
+          onTap: () => showDialog(
+            context: context,
+            builder: (_) => Dialog(
+              backgroundColor: Colors.transparent,
+              child: ClipRRect(
+                borderRadius: AppRadius.rLg,
+                child: InteractiveViewer(
+                  child: CachedNetworkImage(
+                    imageUrl: url,
+                    fit: BoxFit.contain,
+                    placeholder: (_, __) => const SizedBox(width: 240, height: 240, child: Center(child: CircularProgressIndicator())),
+                    errorWidget: (_, __, ___) => SizedBox(
+                      width: 240,
+                      height: 240,
+                      child: Icon(Icons.broken_image_outlined, color: brokenColor),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          child: Hero(
+            tag: url,
+            child: ClipRRect(
+              borderRadius: AppRadius.rMd,
               child: CachedNetworkImage(
                 imageUrl: url,
-                fit: BoxFit.contain,
-                placeholder: (_, __) => const SizedBox(width: 240, height: 240, child: Center(child: CircularProgressIndicator())),
-                errorWidget: (_, __, ___) => const SizedBox(width: 240, height: 240, child: Icon(Icons.broken_image_outlined, color: AppColors.textMutedLight)),
+                width: 96,
+                height: 96,
+                fit: BoxFit.cover,
+                placeholder: (_, __) => Container(width: 96, height: 96, color: placeholderColor),
+                errorWidget: (_, __, ___) => Container(
+                  width: 96,
+                  height: 96,
+                  color: placeholderColor,
+                  child: Icon(Icons.broken_image_outlined, color: brokenColor),
+                ),
               ),
             ),
           ),
         ),
       ),
-      child: Hero(
-        tag: url,
-        child: ClipRRect(
-          borderRadius: AppRadius.rMd,
-          child: CachedNetworkImage(
-            imageUrl: url,
-            width: 96,
-            height: 96,
-            fit: BoxFit.cover,
-            placeholder: (_, __) => Container(width: 96, height: 96, color: AppColors.borderLight),
-            errorWidget: (_, __, ___) => Container(
-              width: 96,
-              height: 96,
-              color: AppColors.borderLight,
-              child: const Icon(Icons.broken_image_outlined, color: AppColors.textMutedLight),
-            ),
-          ),
-        ),
-      ),
-    ),
     );
   }
 }
@@ -448,6 +566,8 @@ class EvidenceGallery extends StatelessWidget {
 /// Convenience helper for showing a floating toast.
 class Toast {
   static void show(BuildContext context, String message, {bool error = false}) {
+    final successBg =
+        Theme.of(context).snackBarTheme.backgroundColor ?? const Color(0xFF1E293B);
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
@@ -457,7 +577,7 @@ class Toast {
             const SizedBox(width: 10),
             Expanded(child: Text(message)),
           ]),
-          backgroundColor: error ? AppColors.danger : const Color(0xFF1E293B),
+          backgroundColor: error ? AppColors.danger : successBg,
         ),
       );
   }

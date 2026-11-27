@@ -31,20 +31,45 @@ class AppRadius {
 }
 
 class AppShadow {
-  static List<BoxShadow> card = [
+  static final card = [
     BoxShadow(
       color: const Color(0xFF0F172A).withOpacity(0.05),
       blurRadius: 12,
       offset: const Offset(0, 4),
     ),
   ];
-  static List<BoxShadow> raised = [
+  static final raised = [
     BoxShadow(
       color: const Color(0xFF0F172A).withOpacity(0.10),
       blurRadius: 24,
       offset: const Offset(0, 8),
     ),
   ];
+
+  /// Bayangan yang menyesuaikan kecerahan tema (lebih pekat di mode gelap).
+  static List<BoxShadow> cardFor(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return [
+      BoxShadow(
+        color: (dark ? const Color(0xFF000000) : const Color(0xFF0F172A))
+            .withOpacity(dark ? 0.35 : 0.05),
+        blurRadius: 12,
+        offset: const Offset(0, 4),
+      ),
+    ];
+  }
+
+  static List<BoxShadow> raisedFor(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return [
+      BoxShadow(
+        color: (dark ? const Color(0xFF000000) : const Color(0xFF0F172A))
+            .withOpacity(dark ? 0.45 : 0.10),
+        blurRadius: 24,
+        offset: const Offset(0, 8),
+      ),
+    ];
+  }
 }
 
 class AppMotion {

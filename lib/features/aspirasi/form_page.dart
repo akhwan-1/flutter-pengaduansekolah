@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'dart:typed_data';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../core/supabase_client.dart';
@@ -126,18 +127,36 @@ class _FormPageState extends State<FormPage> {
               const SizedBox(height: 12),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                decoration: BoxDecoration(color: AppColors.indigoSoft, borderRadius: AppRadius.rMd),
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withOpacity(0.10),
+                  borderRadius: AppRadius.rMd,
+                  border: Border.all(color: AppColors.primary.withOpacity(0.25)),
+                ),
                 child: Text('#$id', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18, color: AppColors.primary)),
               ),
             ],
           ),
           actions: [
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                onPressed: () { Navigator.pop(context); context.go('/app/complaints'); },
-                child: const Text('Lihat Status Aduan'),
-              ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                TextButton.icon(
+                  onPressed: () async {
+                    await Clipboard.setData(ClipboardData(text: '#$id'));
+                    if (mounted) Toast.show(context, 'ID aduan disalin');
+                  },
+                  icon: const Icon(Icons.copy_rounded, size: 18),
+                  label: const Text('Salin ID'),
+                ),
+                const SizedBox(width: 8),
+                SizedBox(
+                  width: 200,
+                  child: FilledButton(
+                    onPressed: () { Navigator.pop(context); context.go('/app/complaints'); },
+                    child: const Text('Lihat Status'),
+                  ),
+                ),
+              ],
             ),
           ],
         ),
@@ -180,34 +199,16 @@ class _FormPageState extends State<FormPage> {
   }
 
   Widget _section(BuildContext context, int step, String title, {required Widget child}) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardTheme.color,
-        borderRadius: AppRadius.rLg,
-        border: Border.all(color: Theme.of(context).dividerTheme.color ?? AppColors.borderLight),
-        boxShadow: AppShadow.card,
+    return SectionCard(
+      leading: Container(
+        width: 28,
+        height: 28,
+        alignment: Alignment.center,
+        decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
+        child: Text('$step', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13)),
       ),
-      padding: const EdgeInsets.all(AppSpacing.xl),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 28,
-                height: 28,
-                alignment: Alignment.center,
-                decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
-                child: Text('$step', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13)),
-              ),
-              const SizedBox(width: 12),
-              Text(title, style: AppText.sectionTitle(context)),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.xl),
-          child,
-        ],
-      ),
+      title: title,
+      child: child,
     );
   }
 
@@ -357,12 +358,16 @@ class _FormPageState extends State<FormPage> {
                   Positioned(
                     right: 4,
                     top: 4,
-                    child: GestureDetector(
-                      onTap: () => setState(() => _images.removeAt(i)),
-                      child: Container(
-                        padding: const EdgeInsets.all(3),
-                        decoration: const BoxDecoration(color: Colors.black54, shape: BoxShape.circle),
-                        child: const Icon(Icons.close, size: 14, color: Colors.white),
+                    child: Tooltip(
+                      message: 'Hapus foto',
+                      child: InkWell(
+                        onTap: () => setState(() => _images.removeAt(i)),
+                        borderRadius: AppRadius.rPill,
+                        child: Container(
+                          padding: const EdgeInsets.all(3),
+                          decoration: const BoxDecoration(color: Colors.black54, shape: BoxShape.circle),
+                          child: const Icon(Icons.close, size: 14, color: Colors.white),
+                        ),
                       ),
                     ),
                   ),

@@ -35,10 +35,12 @@ class AppColors {
   static const primary = Color(0xFF6366F1);
   static const primaryDark = Color(0xFF4F46E5);
   static const accent = Color(0xFF22D3EE);
+  static const accentInk = Color(0xFF0891B2);
   static const success = Color(0xFF22C55E);
   static const warning = Color(0xFFF59E0B);
   static const danger = Color(0xFFEF4444);
   static const surfaceLight = Color(0xFFF8FAFC);
+  static const scaffoldLight = Color(0xFFF1F5F9);
   static const surfaceDark = Color(0xFF0B1220);
   static const cardLight = Colors.white;
   static const cardDark = Color(0xFF111827);
@@ -48,6 +50,64 @@ class AppColors {
   static const textMutedDark = Color(0xFF94A3B8);
   static const indigoSoft = Color(0xFFEEF2FF);
   static const skySoft = Color(0xFFE0F2FE);
+}
+
+/// Gradien merek — satu-satunya tempat degradasi warna didefinisikan.
+class AppGradients {
+  /// Tombol/aksen utama (indigo 500 → 600).
+  static const brand = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFF6366F1), Color(0xFF4F46E5)],
+  );
+
+  /// Cincin avatar profil (indigo → cyan).
+  static const ring = LinearGradient(
+    colors: [Color(0xFF4F46E5), Color(0xFF22D3EE)],
+  );
+
+  /// Sidebar & CTA yang butuh kesan dalam.
+  static const brandDeep = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFF4F46E5), Color(0xFF4338CA), Color(0xFF3730A3)],
+  );
+
+  /// Hero halaman landing (mode terang).
+  static const heroLight = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFFEEF2FF), Color(0xFFE0F2FE), Color(0xFFF8FAFC)],
+  );
+
+  /// Hero halaman landing (mode gelap).
+  static const heroDark = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFF0F172A), Color(0xFF1E293B)],
+  );
+
+  /// Pita statistik landing.
+  static const stats = LinearGradient(
+    colors: [Color(0xFF4F46E5), Color(0xFF6366F1)],
+  );
+  static const statsDark = LinearGradient(
+    colors: [Color(0xFF111827), Color(0xFF1E293B)],
+  );
+
+  /// Sidebar & drawer panel admin (slate).
+  static const adminSide = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFF1E293B), Color(0xFF0F172A)],
+  );
+
+  /// Aksen sekunder (avatar ring, strip auth).
+  static const accent = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFF6366F1), Color(0xFF22D3EE)],
+  );
 }
 
 /// Typography scale shared across pages.
@@ -64,6 +124,15 @@ class AppText {
 
   static TextStyle sectionTitle(BuildContext c) =>
       Theme.of(c).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700) ?? const TextStyle();
+
+  /// Label kecil konsisten (dipakai untuk label field, chip, meta).
+  static TextStyle label(BuildContext c, {TextStyle? base, bool strong = false}) {
+    return (base ?? Theme.of(c).textTheme.bodySmall ?? const TextStyle())
+        .copyWith(fontWeight: strong ? FontWeight.w700 : FontWeight.w600);
+  }
+
+  static TextStyle caption(BuildContext c) =>
+      muted(c, base: Theme.of(c).textTheme.bodySmall);
 
   static TextStyle muted(BuildContext c, {TextStyle? base}) {
     final isDark = Theme.of(c).brightness == Brightness.dark;
@@ -85,12 +154,12 @@ class AppTheme {
     ).copyWith(
       secondary: AppColors.accent,
       surface: AppColors.surfaceLight,
-      surfaceContainerHighest: const Color(0xFFF1F5F9),
+      surfaceContainerHighest: AppColors.scaffoldLight,
     );
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
-      scaffoldBackgroundColor: const Color(0xFFF1F5F9),
+      scaffoldBackgroundColor: AppColors.scaffoldLight,
       textTheme: _textTheme(const Color(0xFF0F172A)),
       cardTheme: CardThemeData(
         elevation: 0,

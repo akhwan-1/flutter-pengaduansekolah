@@ -55,25 +55,18 @@ class StudentProfilePage extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const PageHeader(title: 'Profil', subtitle: 'Informasi akun dan sesi kamu'),
-          Container(
-            decoration: BoxDecoration(
-              color: Theme.of(context).cardTheme.color,
-              borderRadius: AppRadius.rXl,
-              border: Border.all(color: Theme.of(context).dividerTheme.color ?? AppColors.borderLight),
-              boxShadow: AppShadow.card,
-            ),
-            padding: const EdgeInsets.all(AppSpacing.xl),
+          SectionCard(
             child: Column(
               children: [
                 Container(
                   padding: const EdgeInsets.all(3),
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(colors: [Color(0xFF4F46E5), Color(0xFF22D3EE)]),
+                    gradient: AppGradients.ring,
                     shape: BoxShape.circle,
                   ),
                   child: CircleAvatar(
                     radius: 44,
-                    backgroundColor: AppColors.indigoSoft,
+                    backgroundColor: AppColors.primary.withOpacity(0.12),
                     child: Text(
                       nama.isNotEmpty ? nama[0].toUpperCase() : '?',
                       style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w800, color: AppColors.primary),
