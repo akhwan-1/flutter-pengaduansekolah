@@ -59,7 +59,7 @@ class _StudentHomePageState extends State<StudentHomePage> {
         children: [
           PageHeader(
             title: 'Halo, $nama',
-            subtitle: kelas != null ? 'Kelas $kelas • Pantau aduan sarana sekolahmu' : 'Pantau aduan sarana sekolahmu',
+            subtitle: kelas != null ? 'Kelas $kelas - Pantau aduan sarana sekolahmu' : 'Pantau aduan sarana sekolahmu',
           ),
 
           // Hero CTA
@@ -184,7 +184,7 @@ class _StudentHomePageState extends State<StudentHomePage> {
         const SizedBox(height: 8),
         Text(
           'Laporkan dalam hitungan detik dan pantau progres perbaikannya secara real-time.',
-          style: TextStyle(color: Colors.white.withOpacity(0.85), height: 1.5),
+          style: TextStyle(color: Colors.white.withValues(alpha: 0.85), height: 1.5),
         ),
       ],
     );
@@ -209,7 +209,7 @@ class _StudentHomePageState extends State<StudentHomePage> {
             ],
           ),
         ),
-        Icon(Icons.chevron_right_rounded, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.3)),
+        Icon(Icons.chevron_right_rounded, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.3)),
       ],
     );
   }
@@ -225,7 +225,7 @@ class _StudentHomePageState extends State<StudentHomePage> {
             Container(
               width: 40,
               height: 40,
-              decoration: BoxDecoration(color: AppColors.primary.withOpacity(0.10), borderRadius: AppRadius.rMd),
+              decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.10), borderRadius: AppRadius.rMd),
               child: const Icon(Icons.report_gmailerrorred_outlined, color: AppColors.primary, size: 20),
             ),
             const SizedBox(width: 12),
@@ -242,7 +242,7 @@ class _StudentHomePageState extends State<StudentHomePage> {
             const SizedBox(width: 8),
             StatusBadge(status: a.status),
             const SizedBox(width: 4),
-            Icon(Icons.chevron_right_rounded, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.3)),
+            Icon(Icons.chevron_right_rounded, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.3)),
           ],
         ),
       ),

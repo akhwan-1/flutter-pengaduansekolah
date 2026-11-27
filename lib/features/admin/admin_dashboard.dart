@@ -20,6 +20,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
   final _repo = AspirasiRepository();
   List<Aspirasi> _items = [];
   Map<String, dynamic> _m = {};
+  List<Map<String, dynamic>> _daily = [];
   bool _loading = true;
 
   @override
@@ -34,7 +35,9 @@ class _AdminDashboardState extends State<AdminDashboard> {
       final data = await _repo.listAll();
       Map<String, dynamic> metrics = {};
       try { metrics = await _repo.getAdminDashboardMetrics(); } catch (_) {}
-      if (mounted) setState(() { _items = data; _m = metrics; _loading = false; });
+      List<Map<String, dynamic>> daily = [];
+      try { daily = await _repo.getDailyCounts(); } catch (_) {}
+      if (mounted) setState(() { _items = data; _m = metrics; _daily = daily; _loading = false; });
     } catch (_) {
       if (mounted) setState(() => _loading = false);
     }
@@ -83,6 +86,10 @@ class _AdminDashboardState extends State<AdminDashboard> {
               StatCard(label: 'Rata-rata Respon', value: '${avgHours.toStringAsFixed(1)} j', icon: Icons.timer_outlined, color: AppColors.accent),
             ],
           ),
+          const SizedBox(height: AppSpacing.xl),
+
+          // Trend 7 hari
+          _trendCard(context),
           const SizedBox(height: AppSpacing.xl),
 
           // Chart + recent
@@ -178,6 +185,54 @@ class _AdminDashboardState extends State<AdminDashboard> {
     );
   }
 
+  Widget _trendCard(BuildContext context) {
+    if (_daily.isEmpty) {
+      return SectionCard(
+        title: 'Tren 7 Hari',
+        child: const EmptyState(title: 'Belum ada data', icon: Icons.bar_chart_rounded),
+      );
+    }
+    final maxY = _daily.map((e) => (e['count'] as num?)?.toDouble() ?? 0).fold<double>(0, (a, b) => a > b ? a : b);
+    return SectionCard(
+      title: 'Tren 7 Hari',
+      child: SizedBox(
+        height: 180,
+        child: BarChart(
+          BarChartData(
+            maxY: (maxY + 1).clamp(1, double.infinity),
+            gridData: const FlGridData(show: false),
+            borderData: FlBorderData(show: false),
+            titlesData: FlTitlesData(
+              topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+              rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+              leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+              bottomTitles: AxisTitles(
+                sideTitles: SideTitles(
+                  showTitles: true,
+                  getTitlesWidget: (v, _) {
+                    final i = v.toInt();
+                    if (i < 0 || i >= _daily.length) return const SizedBox.shrink();
+                    final day = _daily[i]['day'].toString();
+                    return Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: Text(day.length >= 10 ? day.substring(5) : day, style: const TextStyle(fontSize: 10)),
+                    );
+                  },
+                ),
+              ),
+            ),
+            barGroups: List.generate(_daily.length, (i) {
+              final c = (_daily[i]['count'] as num?)?.toDouble() ?? 0;
+              return BarChartGroupData(x: i, barRods: [
+                BarChartRodData(toY: c, color: AppColors.primary, width: 18, borderRadius: const BorderRadius.vertical(top: Radius.circular(4))),
+              ]);
+            }),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _recentCard(BuildContext context) {
     final recent = _items.take(5).toList();
     return SectionCard(
@@ -198,7 +253,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
                           Container(
                             width: 38,
                             height: 38,
-                            decoration: BoxDecoration(color: AppColors.primary.withOpacity(0.08), borderRadius: AppRadius.rMd),
+                            decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.08), borderRadius: AppRadius.rMd),
                             child: const Icon(Icons.report_gmailerrorred_outlined, size: 19, color: AppColors.primary),
                           ),
                           const SizedBox(width: 12),
@@ -238,7 +293,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
           ),
           const SizedBox(width: 12),
           Expanded(child: Text(label, style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700))),
-          Icon(Icons.chevron_right_rounded, size: 18, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.3)),
+          Icon(Icons.chevron_right_rounded, size: 18, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.3)),
         ],
       ),
     );

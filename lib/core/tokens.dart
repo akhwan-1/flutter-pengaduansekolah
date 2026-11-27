@@ -8,7 +8,6 @@ class AppSpacing {
   static const lg = 16.0;
   static const xl = 24.0;
   static const xxl = 32.0;
-  static const xxxl = 48.0;
 
   static const pagePadMobile = EdgeInsets.all(16);
   static const pagePadDesktop = EdgeInsets.all(32);
@@ -33,14 +32,14 @@ class AppRadius {
 class AppShadow {
   static final card = [
     BoxShadow(
-      color: const Color(0xFF0F172A).withOpacity(0.05),
+      color: const Color(0xFF0F172A).withValues(alpha: 0.05),
       blurRadius: 12,
       offset: const Offset(0, 4),
     ),
   ];
   static final raised = [
     BoxShadow(
-      color: const Color(0xFF0F172A).withOpacity(0.10),
+      color: const Color(0xFF0F172A).withValues(alpha: 0.10),
       blurRadius: 24,
       offset: const Offset(0, 8),
     ),
@@ -52,7 +51,7 @@ class AppShadow {
     return [
       BoxShadow(
         color: (dark ? const Color(0xFF000000) : const Color(0xFF0F172A))
-            .withOpacity(dark ? 0.35 : 0.05),
+            .withValues(alpha: dark ? 0.35 : 0.05),
         blurRadius: 12,
         offset: const Offset(0, 4),
       ),
@@ -64,7 +63,7 @@ class AppShadow {
     return [
       BoxShadow(
         color: (dark ? const Color(0xFF000000) : const Color(0xFF0F172A))
-            .withOpacity(dark ? 0.45 : 0.10),
+            .withValues(alpha: dark ? 0.45 : 0.10),
         blurRadius: 24,
         offset: const Offset(0, 8),
       ),

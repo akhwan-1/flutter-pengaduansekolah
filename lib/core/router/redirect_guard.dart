@@ -11,7 +11,8 @@ String? redirectPath({
   final status = profile?['account_status'] as String? ?? 'active';
 
   // Public routes
-  if (loc == '/' || loc == '/login' || loc == '/register') {
+  if (loc == '/' || loc == '/login' || loc == '/register' ||
+      loc == '/lacak' || loc.startsWith('/lacak/')) {
     if (loggedIn && profile != null) {
       if (role == AppConstants.roleAdmin) return '/admin';
       if (role == AppConstants.roleSiswa && status == 'active') return '/app';

@@ -30,6 +30,8 @@ class Aspirasi {
   final String? assignedTo;
   final DateTime createdAt;
   final DateTime? updatedAt;
+  final DateTime? firstResponseAt;
+  final String? trackingCode;
   String? namaSiswa;
   String? namaKategori;
   Aspirasi({
@@ -46,6 +48,8 @@ class Aspirasi {
     this.assignedTo,
     required this.createdAt,
     this.updatedAt,
+    this.firstResponseAt,
+    this.trackingCode,
     this.namaSiswa,
     this.namaKategori,
   });
@@ -63,6 +67,8 @@ class Aspirasi {
         assignedTo: m['assigned_to'] as String?,
         createdAt: DateTime.parse(m['created_at']),
         updatedAt: m['updated_at'] != null ? DateTime.parse(m['updated_at']) : null,
+        firstResponseAt: m['first_response_at'] != null ? DateTime.parse(m['first_response_at']) : null,
+        trackingCode: m['tracking_code'] as String?,
         namaSiswa: m['siswa']?['nama'],
         namaKategori: m['kategori']?['ket_kategori'],
       );
@@ -73,13 +79,25 @@ class UmpanBalik {
   final int idAspirasi;
   final String adminId;
   final String isi;
+  final String pengirim;
+  final bool dibaca;
   final DateTime createdAt;
-  UmpanBalik({required this.id, required this.idAspirasi, required this.adminId, required this.isi, required this.createdAt});
+  UmpanBalik({
+    required this.id,
+    required this.idAspirasi,
+    this.adminId = '',
+    required this.isi,
+    this.pengirim = 'admin',
+    this.dibaca = false,
+    required this.createdAt,
+  });
   factory UmpanBalik.fromMap(Map<String, dynamic> m) => UmpanBalik(
         id: m['id'],
         idAspirasi: m['id_aspirasi'],
-        adminId: m['admin_id'],
+        adminId: m['admin_id'] ?? '',
         isi: m['isi'],
+        pengirim: m['pengirim'] ?? 'admin',
+        dibaca: m['dibaca'] ?? false,
         createdAt: DateTime.parse(m['created_at']),
       );
 }
@@ -103,14 +121,27 @@ class Notifikasi {
   final String judul;
   final String isi;
   final bool dibaca;
+  final String tipe;
+  final int? aspirasiId;
   final DateTime createdAt;
-  Notifikasi({required this.id, required this.nis, required this.judul, required this.isi, required this.dibaca, required this.createdAt});
+  Notifikasi({
+    required this.id,
+    required this.nis,
+    required this.judul,
+    required this.isi,
+    required this.dibaca,
+    this.tipe = 'status',
+    this.aspirasiId,
+    required this.createdAt,
+  });
   factory Notifikasi.fromMap(Map<String, dynamic> m) => Notifikasi(
         id: m['id'] as int,
         nis: m['nis'] as String,
         judul: m['judul'] as String,
         isi: m['isi'] as String,
         dibaca: m['dibaca'] as bool,
+        tipe: (m['tipe'] as String?) ?? 'status',
+        aspirasiId: m['aspirasi_id'] as int?,
         createdAt: DateTime.parse(m['created_at'] as String),
       );
 }

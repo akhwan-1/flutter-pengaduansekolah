@@ -136,7 +136,7 @@ class _LogoPainter extends CustomPainter {
         ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Colors.white.withOpacity(0.18), Colors.white.withOpacity(0)],
+          colors: [Colors.white.withValues(alpha: 0.18), Colors.white.withValues(alpha: 0)],
         ).createShader(Rect.fromLTWH(0, 0, s, s * 0.55));
       canvas.drawRRect(rrect, gloss);
     }

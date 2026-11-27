@@ -8,11 +8,12 @@ import '../../features/auth/register_page.dart';
 import '../../features/aspirasi/form_page.dart';
 import '../../features/aspirasi/status_page.dart';
 import '../../features/aspirasi/detail_siswa_page.dart';
+import '../../features/aspirasi/tracking_page.dart';
 import '../../features/student/home_page.dart';
 import '../../features/student/profile_page.dart';
 import '../../features/admin/admin_dashboard.dart';
 import '../../features/admin/complaints_page.dart';
-import '../../features/admin/detail_admin_page.dart';
+import 'package:learning_flutter/features/admin/detail_admin_page.dart';
 import '../../features/admin/kategori_page.dart';
 import '../../features/admin/users_page.dart';
 import '../../features/admin/settings_page.dart';
@@ -32,6 +33,8 @@ GoRouter createAppRouter(AuthProvider auth) {
     },
     routes: [
       GoRoute(path: '/', builder: (_, __) => const LandingPage()),
+      GoRoute(path: '/lacak', builder: (_, __) => const TrackingPage()),
+      GoRoute(path: '/lacak/:kode', builder: (_, s) => TrackingPage(code: s.pathParameters['kode'])),
       GoRoute(path: '/login', builder: (_, __) => const LoginPage()),
       GoRoute(path: '/register', builder: (_, __) => const RegisterPage()),
       ShellRoute(

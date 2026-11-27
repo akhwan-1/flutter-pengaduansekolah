@@ -66,7 +66,7 @@ class StudentProfilePage extends StatelessWidget {
                   ),
                   child: CircleAvatar(
                     radius: 44,
-                    backgroundColor: AppColors.primary.withOpacity(0.12),
+                    backgroundColor: AppColors.primary.withValues(alpha: 0.12),
                     child: Text(
                       nama.isNotEmpty ? nama[0].toUpperCase() : '?',
                       style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w800, color: AppColors.primary),
@@ -79,9 +79,9 @@ class StudentProfilePage extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
                   decoration: BoxDecoration(
-                    color: statusColor.withOpacity(0.10),
+                    color: statusColor.withValues(alpha: 0.10),
                     borderRadius: AppRadius.rPill,
-                    border: Border.all(color: statusColor.withOpacity(0.35)),
+                    border: Border.all(color: statusColor.withValues(alpha: 0.35)),
                   ),
                   child: Text(
                     _statusLabel(status),
@@ -101,7 +101,7 @@ class StudentProfilePage extends StatelessWidget {
                     onPressed: () => _logout(context),
                     icon: const Icon(Icons.logout_rounded),
                     label: const Text('Logout'),
-                    style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger, side: BorderSide(color: AppColors.danger.withOpacity(0.4))),
+                    style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger, side: BorderSide(color: AppColors.danger.withValues(alpha: 0.4))),
                   ),
                 ),
               ],

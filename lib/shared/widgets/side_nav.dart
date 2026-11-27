@@ -87,14 +87,14 @@ class _SideNavItemState extends State<SideNavItem> {
       if (_hover || _focus) return const Color(0x14FFFFFF); // white8
       return Colors.transparent;
     }
-    if (widget.selected) return AppColors.primary.withOpacity(0.10);
-    if (_hover || _focus) return Theme.of(context).colorScheme.onSurface.withOpacity(0.05);
+    if (widget.selected) return AppColors.primary.withValues(alpha: 0.10);
+    if (_hover || _focus) return Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.05);
     return Colors.transparent;
   }
 
   Color _ring(BuildContext context) => widget.onDark
       ? const Color(0x66FFFFFF) // white40
-      : AppColors.primary.withOpacity(0.45);
+      : AppColors.primary.withValues(alpha: 0.45);
 
   Color _dot(BuildContext context) =>
       widget.onDark ? widget.dotColor : AppColors.primary;

@@ -55,21 +55,29 @@ class AuthRepository {
 }
 
 class KategoriRepository {
+  static List<Kategori>? _cache;
   Future<List<Kategori>> list() async {
+    if (_cache != null) return _cache!;
     final res = await supabase.from('kategori').select().order('id_kategori');
-    return (res as List).map((e) => Kategori.fromMap(e)).toList();
+    _cache = (res as List).map((e) => Kategori.fromMap(e)).toList();
+    return _cache!;
   }
+
+  static void invalidate() => _cache = null;
 
   Future<void> create(String ket) async {
     await supabase.from('kategori').insert({'ket_kategori': ket});
+    invalidate();
   }
 
   Future<void> update(int id, String ket) async {
     await supabase.from('kategori').update({'ket_kategori': ket}).eq('id_kategori', id);
+    invalidate();
   }
 
   Future<void> delete(int id) async {
     await supabase.from('kategori').delete().eq('id_kategori', id);
+    invalidate();
   }
 }
 
@@ -147,6 +155,11 @@ class AspirasiRepository {
     return Map<String, dynamic>.from(res as Map);
   }
 
+  Future<List<Map<String, dynamic>>> getDailyCounts() async {
+    final res = await supabase.rpc('get_daily_counts');
+    return (res as List).map((e) => Map<String, dynamic>.from(e as Map)).toList();
+  }
+
   Future<Map<String, dynamic>> getAdminDashboardMetrics() async {
     final res = await supabase.rpc('get_admin_dashboard_metrics');
     return Map<String, dynamic>.from(res as Map);
@@ -154,13 +167,20 @@ class AspirasiRepository {
 }
 
 class FeedbackRepository {
-  Future<List<UmpanBalik>> listByAspirasi(int idAspirasi) async {
-    final res = await supabase
-        .from('umpan_balik')
-        .select()
-        .eq('id_aspirasi', idAspirasi)
-        .order('created_at');
-    return (res as List).map((e) => UmpanBalik.fromMap(e)).toList();
+  Future<List<UmpanBalik>> listByAspirasi(int idAspirasi, {String nis = ''}) async {
+    final res = await supabase.rpc('get_feedback_by_aspirasi', params: {'p_id_aspirasi': idAspirasi, 'p_nis': nis.trim()});
+    return (res as List).map((e) {
+      final m = Map<String, dynamic>.from(e as Map);
+      return UmpanBalik(
+        id: m['id'] as int,
+        idAspirasi: idAspirasi,
+        adminId: '',
+        isi: m['isi'] as String,
+        pengirim: m['pengirim'] as String? ?? 'admin',
+        dibaca: m['dibaca'] as bool? ?? false,
+        createdAt: DateTime.parse(m['created_at'] as String),
+      );
+    }).toList();
   }
 
   Future<void> create(int idAspirasi, String isi) async {
@@ -169,6 +189,16 @@ class FeedbackRepository {
       'id_aspirasi': idAspirasi,
       'admin_id': uid,
       'isi': isi,
+      'pengirim': 'admin',
+    });
+  }
+
+  Future<void> reply(int idAspirasi, String isi, {required String pengirim}) async {
+    await supabase.from('umpan_balik').insert({
+      'id_aspirasi': idAspirasi,
+      'admin_id': supabase.auth.currentUser!.id,
+      'isi': isi,
+      'pengirim': pengirim,
     });
   }
 }
@@ -222,6 +252,8 @@ class SiswaRepository {
         slaDeadline: m['sla_deadline'] != null ? DateTime.parse(m['sla_deadline'] as String) : null,
         assignedTo: m['assigned_to'] as String?,
         createdAt: DateTime.parse(m['created_at'] as String),
+        updatedAt: m['updated_at'] != null ? DateTime.parse(m['updated_at'] as String) : null,
+        trackingCode: m['tracking_code'] as String?,
         namaKategori: m['ket_kategori'] as String?,
       );
     }).toList();
@@ -253,11 +285,33 @@ class SiswaRepository {
         idAspirasi: idAspirasi,
         adminId: '',
         isi: m['isi'] as String,
+        pengirim: m['pengirim'] as String? ?? 'admin',
+        dibaca: m['dibaca'] as bool? ?? false,
         createdAt: DateTime.parse(m['created_at'] as String),
       );
     }).toList();
   }
-}class BuktiRepository {
+
+  Future<Aspirasi?> getAspirasiById(int id) async {
+    final res = await supabase
+        .from('aspirasi')
+        .select('*, kategori(ket_kategori)')
+        .eq('id_aspirasi', id)
+        .maybeSingle();
+    if (res == null) return null;
+    return Aspirasi.fromMap(Map<String, dynamic>.from(res));
+  }
+
+  Future<List<Map<String, dynamic>>> findSimilar(int idKategori, String teks) async {
+    final res = await supabase.rpc('find_similar_aspirasi', params: {
+      'p_id_kategori': idKategori,
+      'p_teks': teks,
+    });
+    return (res as List).map((e) => Map<String, dynamic>.from(e as Map)).toList();
+  }
+}
+
+class BuktiRepository {
   Future<List<AspirasiBukti>> getByAspirasi(int idAspirasi, String nis) async {
     final res = await supabase.rpc('get_bukti_by_aspirasi', params: {'p_id_aspirasi': idAspirasi, 'p_nis': nis.trim()});
     return (res as List).map((e) {
@@ -295,5 +349,26 @@ class AuditRepository {
   Future<List<AuditLog>> recent({int limit = 50}) async {
     final res = await supabase.rpc('get_recent_audit', params: {'p_limit': limit});
     return (res as List).map((e) => AuditLog.fromMap(Map<String, dynamic>.from(e as Map))).toList();
+  }
+}
+
+class PublicTrackingRepository {
+  Future<Map<String, dynamic>> track(String kode) async {
+    final res = await supabase.rpc('get_public_tracking', params: {'p_kode': kode.trim()});
+    return Map<String, dynamic>.from(res as Map);
+  }
+}
+
+class LandingStatsRepository {
+  static Map<String, dynamic>? _cache;
+  static DateTime? _cacheAt;
+  Future<Map<String, dynamic>> fetch() async {
+    if (_cache != null && _cacheAt != null && DateTime.now().difference(_cacheAt!) < const Duration(minutes: 5)) {
+      return _cache!;
+    }
+    final res = await supabase.rpc('get_landing_stats');
+    _cache = Map<String, dynamic>.from(res as Map);
+    _cacheAt = DateTime.now();
+    return _cache!;
   }
 }

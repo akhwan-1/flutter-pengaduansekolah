@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/theme.dart';
 import '../../core/tokens.dart';
 import 'logo.dart';
@@ -11,11 +12,11 @@ class AdminShell extends StatelessWidget {
   const AdminShell({super.key, required this.child});
 
   static const _items = [
-    (Icons.dashboard_rounded, Icons.dashboard_outlined, 'Dashboard', '/admin'),
-    (Icons.inbox_rounded, Icons.inbox_outlined, 'Aduan', '/admin/complaints'),
-    (Icons.category_rounded, Icons.category_outlined, 'Kategori', '/admin/kategori'),
-    (Icons.people_rounded, Icons.people_outlined, 'Pengguna', '/admin/users'),
-    (Icons.settings_rounded, Icons.settings_outlined, 'Pengaturan', '/admin/settings'),
+    (Icons.dashboard_rounded, Icons.dashboard_outlined, 'nav.dashboard', '/admin'),
+    (Icons.inbox_rounded, Icons.inbox_outlined, 'nav.complaints', '/admin/complaints'),
+    (Icons.category_rounded, Icons.category_outlined, 'nav.categories', '/admin/kategori'),
+    (Icons.people_rounded, Icons.people_outlined, 'nav.users', '/admin/users'),
+    (Icons.settings_rounded, Icons.settings_outlined, 'nav.settings', '/admin/settings'),
   ];
 
   int _index(String loc) {
@@ -64,7 +65,7 @@ class AdminShell extends StatelessWidget {
             Builder(
               builder: (ctx) => IconButton(
                 icon: const Icon(Icons.menu_rounded),
-                tooltip: 'Buka menu',
+                tooltip: context.tr('util.openMenu'),
                 onPressed: () => Scaffold.of(ctx).openDrawer(),
               ),
             ),
@@ -99,17 +100,17 @@ class _AdminDrawer extends StatelessWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Pengaduan Sekolah',
-                        style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16)),
-                    const Text('Panel Administrator',
-                        style: TextStyle(color: Colors.white60, fontSize: 12)),
+                    Text(context.tr('landing.brand') + ' ' + context.tr('landing.tagline'),
+                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16)),
+                    Text(context.tr('nav.adminPanel'),
+                        style: const TextStyle(color: Colors.white60, fontSize: 12)),
                   ],
                 ),
               ],
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
-          const SideNavSectionLabel(text: 'MENU', onDark: false),
+          SideNavSectionLabel(text: context.tr('nav.menu'), onDark: false),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
@@ -118,7 +119,7 @@ class _AdminDrawer extends StatelessWidget {
                   SideNavItem(
                     icon: AdminShell._items[i].$2,
                     activeIcon: AdminShell._items[i].$1,
-                    label: AdminShell._items[i].$3,
+                    label: context.tr(AdminShell._items[i].$3),
                     selected: i == idx,
                     onDark: false,
                     showDot: false,
@@ -158,18 +159,18 @@ class _AdminSidebar extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: compact ? 16 : AppSpacing.xl),
             child: compact
                 ? const LogoMark(size: 38, tone: LogoTone.white)
-                : const AppLogo(
+                : AppLogo(
                     markSize: 38,
                     tone: LogoTone.white,
-                    label: 'Pengaduan Sekolah',
-                    tagline: 'Panel Administrator',
+                    label: context.tr('landing.brand') + ' ' + context.tr('landing.tagline'),
+                    tagline: context.tr('nav.adminPanel'),
                     textColor: Colors.white,
                     taglineColor: Colors.white70,
                     spacing: 12,
                   ),
           ),
           const SizedBox(height: AppSpacing.xxl),
-          if (!compact) const SideNavSectionLabel(text: 'MENU'),
+          if (!compact) SideNavSectionLabel(text: context.tr('nav.menu')),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
@@ -178,7 +179,7 @@ class _AdminSidebar extends StatelessWidget {
                   SideNavItem(
                     icon: AdminShell._items[i].$2,
                     activeIcon: AdminShell._items[i].$1,
-                    label: AdminShell._items[i].$3,
+                    label: context.tr(AdminShell._items[i].$3),
                     selected: i == idx,
                     compact: compact,
                     dotColor: AppColors.accent,
@@ -189,8 +190,8 @@ class _AdminSidebar extends StatelessWidget {
           ),
           SideNavAccount(
             icon: Icons.shield_outlined,
-            title: 'Administrator',
-            subtitle: compact ? null : 'Kelola aduan sekolah',
+            title: context.tr('util.administrator'),
+            subtitle: compact ? null : context.tr('nav.adminDesc'),
             compact: compact,
             onTap: () => context.go('/admin/settings'),
           ),

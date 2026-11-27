@@ -137,7 +137,7 @@ class _KategoriPageState extends State<KategoriPage> {
             height: 40,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: AppColors.primary.withOpacity(0.10),
+              color: AppColors.primary.withValues(alpha: 0.10),
               borderRadius: AppRadius.rMd,
             ),
             child: Text(

@@ -143,7 +143,7 @@ class StatCard extends StatelessWidget {
             children: [
               Container(
                 padding: const EdgeInsets.all(AppSpacing.sm),
-                decoration: BoxDecoration(color: color.withOpacity(0.12), borderRadius: AppRadius.rMd),
+                decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: AppRadius.rMd),
                 child: Icon(icon ?? Icons.circle, size: 20, color: color),
               ),
               const Spacer(),
@@ -302,9 +302,9 @@ class StatusBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.10),
+        color: color.withValues(alpha: 0.10),
         borderRadius: AppRadius.rPill,
-        border: Border.all(color: color.withOpacity(0.35)),
+        border: Border.all(color: color.withValues(alpha: 0.35)),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(_icon(), size: 13, color: color),
@@ -334,10 +334,10 @@ class EmptyState extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(AppSpacing.xl),
               decoration: BoxDecoration(
-                color: primary.withOpacity(0.08),
+                color: primary.withValues(alpha: 0.08),
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, size: 44, color: primary.withOpacity(0.7)),
+              child: Icon(icon, size: 44, color: primary.withValues(alpha: 0.7)),
             ),
             const SizedBox(height: AppSpacing.lg),
             Text(title, style: AppText.sectionTitle(context), textAlign: TextAlign.center),

@@ -2,8 +2,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/theme.dart';
 import '../../core/tokens.dart';
+import '../../core/l10n/l10n.dart';
+import '../../data/repositories/repositories.dart';
 import '../../shared/widgets/logo.dart';
 import '../../shared/widgets/theme_toggle.dart';
+import '../../shared/widgets/locale_toggle.dart';
 
 class LandingPage extends StatefulWidget {
   const LandingPage({super.key});
@@ -100,19 +103,22 @@ class _TopBar extends StatelessWidget {
           const AppLogo(markSize: 30),
           if (isDesktop) ...[
             const SizedBox(width: 36),
-            _NavLink(label: 'Fitur', onTap: onFitur),
+            _NavLink(label: context.tr('landing.navFeatures'), onTap: onFitur),
             const SizedBox(width: 20),
-            _NavLink(label: 'Cara Kerja', onTap: onCara),
+            _NavLink(label: context.tr('landing.navHow'), onTap: onCara),
+            const SizedBox(width: 20),
+            _NavLink(label: context.tr('landing.navTrack'), onTap: () => context.go('/lacak')),
           ],
           const Spacer(),
+          const LocaleToggle(),
           const ThemeToggle(),
           const SizedBox(width: 4),
           if (isDesktop) ...[
-            TextButton(onPressed: () => context.push('/login'), child: const Text('Masuk')),
+            TextButton(onPressed: () => context.push('/login'), child: Text(context.tr('landing.ctaLogin'))),
             const SizedBox(width: 8),
-            FilledButton(onPressed: () => context.push('/register'), child: const Text('Daftar Siswa')),
+            FilledButton(onPressed: () => context.push('/register'), child: Text(context.tr('landing.ctaRegister'))),
           ] else
-            TextButton(onPressed: () => context.push('/login'), child: const Text('Masuk')),
+            TextButton(onPressed: () => context.push('/login'), child: Text(context.tr('landing.ctaLogin'))),
         ],
       ),
     );
@@ -197,7 +203,7 @@ class _Hero extends StatelessWidget {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: BoxDecoration(
-            color: AppColors.primary.withOpacity(0.12),
+            color: AppColors.primary.withValues(alpha: 0.12),
             borderRadius: AppRadius.rPill,
           ),
           child: const Row(mainAxisSize: MainAxisSize.min, children: [
@@ -220,7 +226,7 @@ class _Hero extends StatelessWidget {
         Text(
           'Laporkan kerusakan sarana sekolah dalam hitungan detik. Admin menindaklanjuti dengan transparan, terukur, dan terdokumentasi.',
           style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.65),
+                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.65),
                 height: 1.6,
               ),
         ),
@@ -275,7 +281,7 @@ class _TrustPill extends StatelessWidget {
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(icon, size: 13, color: AppColors.primary),
         const SizedBox(width: 6),
-        Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: fg.withOpacity(0.75))),
+        Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: fg.withValues(alpha: 0.75))),
       ]),
     );
   }
@@ -429,7 +435,7 @@ class _AppPreview extends StatelessWidget {
         children: [
           Container(
             padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(color: color.withOpacity(0.12), borderRadius: AppRadius.rSm),
+            decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: AppRadius.rSm),
             child: Icon(icon, color: color, size: 18),
           ),
           const SizedBox(width: 12),
@@ -449,7 +455,7 @@ class _AppPreview extends StatelessWidget {
             ),
           ),
           Icon(Icons.chevron_right_rounded,
-              size: 18, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.3)),
+              size: 18, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.3)),
         ],
       ),
     );
@@ -689,17 +695,37 @@ class _HowItWorks extends StatelessWidget {
 
 // ---------------------------------------------------------------- statistik
 
-class _Stats extends StatelessWidget {
+class _Stats extends StatefulWidget {
   final bool isDark;
   final bool isDesktop;
   const _Stats({required this.isDark, required this.isDesktop});
 
   @override
+  State<_Stats> createState() => _StatsState();
+}
+
+class _StatsState extends State<_Stats> {
+  final _repo = LandingStatsRepository();
+  Map<String, dynamic>? _data;
+
+  @override
+  void initState() {
+    super.initState();
+    _repo.fetch().then((v) {
+      if (mounted) setState(() => _data = v);
+    }).catchError((_) {});
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final d = _data;
+    final total = d?['total']?.toString() ?? '-';
+    final avg = d?['avg_response_hours']?.toString() ?? '-';
+    final rate = d?['resolution_rate']?.toString() ?? '-';
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.symmetric(horizontal: isDesktop ? 48 : 20, vertical: 48),
-      decoration: BoxDecoration(gradient: isDark ? AppGradients.statsDark : AppGradients.stats),
+      padding: EdgeInsets.symmetric(horizontal: widget.isDesktop ? 48 : 20, vertical: 48),
+      decoration: BoxDecoration(gradient: widget.isDark ? AppGradients.statsDark : AppGradients.stats),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 900),
@@ -708,9 +734,9 @@ class _Stats extends StatelessWidget {
             runSpacing: 32,
             alignment: WrapAlignment.spaceAround,
             children: [
-              _stat(context, '500+', 'Aduan Diproses'),
-              _stat(context, '< 24 Jam', 'Rata-rata Respon'),
-              _stat(context, '98%', 'Tingkat Kepuasan'),
+              _stat(context, '$total+', 'Aduan Diproses'),
+              _stat(context, '< $avg Jam', 'Rata-rata Respon'),
+              _stat(context, '$rate%', 'Tingkat Penyelesaian'),
             ],
           ),
         ),
@@ -759,7 +785,7 @@ class _Cta extends StatelessWidget {
               children: [
                 Container(
                   padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(color: Colors.white.withOpacity(0.18), borderRadius: AppRadius.rLg),
+                  decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.18), borderRadius: AppRadius.rLg),
                   child: const Icon(Icons.campaign_rounded, color: Colors.white, size: 32),
                 ),
                 const SizedBox(height: 20),
@@ -773,7 +799,7 @@ class _Cta extends StatelessWidget {
                 Text(
                   'Buat akun siswa, ajukan aduan, dan pantau progresnya secara transparan.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.white.withOpacity(0.85), height: 1.6),
+                  style: TextStyle(color: Colors.white.withValues(alpha: 0.85), height: 1.6),
                 ),
                 const SizedBox(height: 24),
                 FilledButton.icon(

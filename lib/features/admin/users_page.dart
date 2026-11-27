@@ -97,7 +97,7 @@ class _UsersPageState extends State<UsersPage> {
               Row(children: [
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                  decoration: BoxDecoration(color: AppColors.warning.withOpacity(0.12), borderRadius: AppRadius.rPill),
+                  decoration: BoxDecoration(color: AppColors.warning.withValues(alpha: 0.12), borderRadius: AppRadius.rPill),
                   child: Text('Menunggu Approval (${_pending.length})',
                       style: const TextStyle(color: AppColors.warning, fontWeight: FontWeight.w700, fontSize: 13)),
                 ),
@@ -150,7 +150,7 @@ class _UsersPageState extends State<UsersPage> {
     }
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(color: color.withOpacity(0.10), borderRadius: AppRadius.rPill, border: Border.all(color: color.withOpacity(0.35))),
+      decoration: BoxDecoration(color: color.withValues(alpha: 0.10), borderRadius: AppRadius.rPill, border: Border.all(color: color.withValues(alpha: 0.35))),
       child: Text(label, style: TextStyle(color: color, fontWeight: FontWeight.w700, fontSize: 12)),
     );
   }
@@ -158,9 +158,9 @@ class _UsersPageState extends State<UsersPage> {
   Widget _pendingCard(BuildContext context, Map<String, dynamic> u) {
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.warning.withOpacity(0.05),
+        color: AppColors.warning.withValues(alpha: 0.05),
         borderRadius: AppRadius.rLg,
-        border: Border.all(color: AppColors.warning.withOpacity(0.35)),
+        border: Border.all(color: AppColors.warning.withValues(alpha: 0.35)),
       ),
       padding: const EdgeInsets.all(AppSpacing.lg),
       child: Wrap(
@@ -172,7 +172,7 @@ class _UsersPageState extends State<UsersPage> {
             width: 42,
             height: 42,
             alignment: Alignment.center,
-            decoration: BoxDecoration(color: AppColors.warning.withOpacity(0.15), borderRadius: AppRadius.rMd),
+            decoration: BoxDecoration(color: AppColors.warning.withValues(alpha: 0.15), borderRadius: AppRadius.rMd),
             child: const Icon(Icons.hourglass_top_rounded, color: AppColors.warning, size: 22),
           ),
           SizedBox(
@@ -198,7 +198,7 @@ class _UsersPageState extends State<UsersPage> {
               onPressed: () => _reject(u['id'] as String),
               icon: const Icon(Icons.close_rounded, size: 18),
               label: const Text('Tolak'),
-              style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger, side: BorderSide(color: AppColors.danger.withOpacity(0.4))),
+              style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger, side: BorderSide(color: AppColors.danger.withValues(alpha: 0.4))),
             ),
           ]),
         ],
@@ -218,7 +218,7 @@ class _UsersPageState extends State<UsersPage> {
         children: [
           CircleAvatar(
             radius: 18,
-            backgroundColor: role == 'admin' ? AppColors.primary.withOpacity(0.15) : AppColors.accentInk.withOpacity(0.15),
+            backgroundColor: role == 'admin' ? AppColors.primary.withValues(alpha: 0.15) : AppColors.accentInk.withValues(alpha: 0.15),
             child: Icon(
               role == 'admin' ? Icons.admin_panel_settings_outlined : Icons.person_outline,
               size: 18,

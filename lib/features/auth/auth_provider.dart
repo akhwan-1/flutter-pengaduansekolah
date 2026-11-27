@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import '../../core/constants.dart';
 import '../../core/errors.dart';
 import '../../core/supabase_client.dart';
 import '../../data/repositories/repositories.dart';
@@ -83,39 +84,39 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<bool> signInSiswa(String nis, String password) async {
+  /// Login terpadu: satu role, satu percobaan.
+  /// Tidak ada fallback ke role lain — itu yang dulu menggandakan
+  /// hitungan lockout (2 kegagalan per tekan tombol).
+  Future<bool> signIn({required String role, required String id, required String password}) async {
     if (_checkLock()) return false;
-    loading = true; error = null; notifyListeners();
+    loading = true;
+    error = null;
+    notifyListeners();
     try {
-      await _repo.signInSiswa(nis, password);
+      if (role == AppConstants.roleAdmin) {
+        await _repo.signInAdmin(id, password);
+      } else {
+        await _repo.signInSiswa(id, password);
+      }
       _resetFailures();
       await loadProfile();
-      loading = false; notifyListeners();
+      loading = false;
+      notifyListeners();
       return true;
     } catch (e) {
       _registerFailure();
       error = isLocked ? lockMessage : _msg(e);
-      loading = false; notifyListeners();
+      loading = false;
+      notifyListeners();
       return false;
     }
   }
 
-  Future<bool> signInAdmin(String username, String password) async {
-    if (_checkLock()) return false;
-    loading = true; error = null; notifyListeners();
-    try {
-      await _repo.signInAdmin(username, password);
-      _resetFailures();
-      await loadProfile();
-      loading = false; notifyListeners();
-      return true;
-    } catch (e) {
-      _registerFailure();
-      error = isLocked ? lockMessage : _msg(e);
-      loading = false; notifyListeners();
-      return false;
-    }
-  }
+  Future<bool> signInSiswa(String nis, String password) =>
+      signIn(role: AppConstants.roleSiswa, id: nis, password: password);
+
+  Future<bool> signInAdmin(String username, String password) =>
+      signIn(role: AppConstants.roleAdmin, id: username, password: password);
 
   Future<bool> registerSiswa(String nis, String nama, String kelas, String password) async {
     loading = true; error = null; notifyListeners();
@@ -129,6 +130,11 @@ class AuthProvider extends ChangeNotifier {
       loading = false; notifyListeners();
       return false;
     }
+  }
+
+  void clearError() {
+    error = null;
+    notifyListeners();
   }
 
   String _msg(Object e) => friendlyError(e);

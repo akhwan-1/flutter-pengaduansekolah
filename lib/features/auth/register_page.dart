@@ -148,9 +148,9 @@ class _RegisterPageState extends State<RegisterPage> {
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: AppColors.warning.withOpacity(0.08),
+            color: AppColors.warning.withValues(alpha: 0.08),
             borderRadius: AppRadius.rMd,
-            border: Border.all(color: AppColors.warning.withOpacity(0.3)),
+            border: Border.all(color: AppColors.warning.withValues(alpha: 0.3)),
           ),
           child: const Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Icon(Icons.info_outline, size: 18, color: AppColors.warning),
@@ -168,9 +168,9 @@ class _RegisterPageState extends State<RegisterPage> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: AppColors.danger.withOpacity(0.08),
+              color: AppColors.danger.withValues(alpha: 0.08),
               borderRadius: AppRadius.rMd,
-              border: Border.all(color: AppColors.danger.withOpacity(0.3)),
+              border: Border.all(color: AppColors.danger.withValues(alpha: 0.3)),
             ),
             child: Row(children: [
               const Icon(Icons.error_outline, size: 18, color: AppColors.danger),

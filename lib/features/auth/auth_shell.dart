@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/theme.dart';
 import '../../core/tokens.dart';
+import '../../core/l10n/l10n.dart';
 import '../../shared/widgets/logo.dart';
 import '../../shared/widgets/theme_toggle.dart';
 
@@ -13,6 +14,7 @@ class AuthShell extends StatelessWidget {
   final List<Widget> highlights;
   final List<Widget> children;
   final double formMaxWidth;
+  final Widget? trailing;
 
   const AuthShell({
     super.key,
@@ -21,6 +23,7 @@ class AuthShell extends StatelessWidget {
     this.highlights = const [],
     required this.children,
     this.formMaxWidth = 440,
+    this.trailing,
   });
 
   @override
@@ -63,9 +66,10 @@ class AuthShell extends StatelessWidget {
                   TextButton.icon(
                     onPressed: () => context.go('/'),
                     icon: const Icon(Icons.arrow_back_rounded, size: 16),
-                    label: const Text('Beranda'),
+                    label: Text(context.tr('landing.brand')),
                   ),
                   const Spacer(),
+                  if (trailing != null) trailing!,
                   const ThemeToggle(),
                 ],
               ),
@@ -176,7 +180,7 @@ class BrandPill extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-      decoration: BoxDecoration(color: Colors.white.withOpacity(0.14), borderRadius: AppRadius.rPill),
+      decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.14), borderRadius: AppRadius.rPill),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(icon, size: 14, color: Colors.white),
         const SizedBox(width: 6),
@@ -199,7 +203,7 @@ class BrandStep extends StatelessWidget {
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Container(
           padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(color: Colors.white.withOpacity(0.15), borderRadius: AppRadius.rPill),
+          decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.15), borderRadius: AppRadius.rPill),
           child: Icon(icon, size: 16, color: Colors.white),
         ),
         const SizedBox(width: 12),

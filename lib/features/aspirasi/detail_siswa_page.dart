@@ -17,15 +17,24 @@ class DetailSiswaPage extends StatefulWidget {
 class _DetailSiswaPageState extends State<DetailSiswaPage> {
   final _repo = SiswaRepository();
   final _buktiRepo = BuktiRepository();
+  final _feedbackRepo = FeedbackRepository();
+  final _replyCtrl = TextEditingController();
   Aspirasi? _a;
   List<UmpanBalik> _fbs = [];
   List<AspirasiBukti> _bukti = [];
   bool _loading = true;
+  bool _sending = false;
 
   @override
   void initState() {
     super.initState();
     _load();
+  }
+
+  @override
+  void dispose() {
+    _replyCtrl.dispose();
+    super.dispose();
   }
 
   Future<void> _load() async {
@@ -39,6 +48,23 @@ class _DetailSiswaPageState extends State<DetailSiswaPage> {
     Aspirasi? a;
     try { a = list.firstWhere((e) => e.id == widget.id); } catch (_) { a = null; }
     if (mounted) setState(() { _a = a; _fbs = results[1] as List<UmpanBalik>; _bukti = results[2] as List<AspirasiBukti>; _loading = false; });
+  }
+
+  Future<void> _sendReply() async {
+    final text = _replyCtrl.text.trim();
+    if (text.isEmpty) return;
+    final nis = context.read<AuthProvider>().profile?['nis'] as String? ?? '';
+    setState(() => _sending = true);
+    try {
+      await _feedbackRepo.reply(widget.id, text, pengirim: 'siswa');
+      _replyCtrl.clear();
+      final fbs = await _repo.getFeedback(widget.id, nis);
+      if (mounted) setState(() => _fbs = fbs);
+    } catch (e) {
+      if (mounted) Toast.show(context, e.toString(), error: true);
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
   }
 
   String _date(DateTime d) => '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
@@ -81,7 +107,6 @@ class _DetailSiswaPageState extends State<DetailSiswaPage> {
             actions: [StatusBadge(status: a.status)],
           ),
 
-          // Header card
           SectionCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -93,6 +118,8 @@ class _DetailSiswaPageState extends State<DetailSiswaPage> {
                   _meta(context, Icons.category_outlined, 'Kategori', a.namaKategori ?? '-'),
                   _meta(context, Icons.place_outlined, 'Lokasi', a.lokasi),
                   _meta(context, Icons.calendar_today_outlined, 'Dibuat', _date(a.createdAt)),
+                  if (a.trackingCode != null) _meta(context, Icons.qr_code_rounded, 'Kode lacak', a.trackingCode!),
+                  if (a.slaDeadline != null) _meta(context, Icons.flag_outlined, 'Batas', _date(a.slaDeadline!)),
                   if (a.solusiDiharapkan != null) _meta(context, Icons.lightbulb_outline, 'Solusi diharapkan', a.solusiDiharapkan!),
                 ]),
               ],
@@ -100,7 +127,6 @@ class _DetailSiswaPageState extends State<DetailSiswaPage> {
           ),
           const SizedBox(height: AppSpacing.lg),
 
-          // Progress + timeline
           LayoutBuilder(
             builder: (context, c) {
               final twoCol = c.maxWidth >= 800;
@@ -145,7 +171,6 @@ class _DetailSiswaPageState extends State<DetailSiswaPage> {
           ),
           const SizedBox(height: AppSpacing.lg),
 
-          // Evidence
           if (_bukti.isNotEmpty) ...[
             SectionCard(
               title: 'Bukti Foto',
@@ -155,35 +180,61 @@ class _DetailSiswaPageState extends State<DetailSiswaPage> {
             const SizedBox(height: AppSpacing.lg),
           ],
 
-          // Feedback
           SectionCard(
-            title: 'Umpan Balik Admin',
-            child: _fbs.isEmpty
-                ? const EmptyState(title: 'Belum ada feedback', subtitle: 'Admin akan memberikan tanggapan', icon: Icons.chat_bubble_outline)
-                : Column(
-                    children: _fbs.map((f) => Container(
-                      width: double.infinity,
-                      margin: const EdgeInsets.only(bottom: AppSpacing.md),
-                      padding: const EdgeInsets.all(AppSpacing.lg),
-                      decoration: BoxDecoration(
-                        color: AppColors.primary.withOpacity(0.05),
-                        borderRadius: AppRadius.rMd,
-                        border: Border.all(color: AppColors.primary.withOpacity(0.15)),
+            title: 'Percakapan',
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (_fbs.isEmpty)
+                  const EmptyState(title: 'Belum ada feedback', subtitle: 'Admin akan memberikan tanggapan', icon: Icons.chat_bubble_outline)
+                else
+                  ..._fbs.map((f) {
+                    final isAdmin = f.pengirim == 'admin';
+                    return Align(
+                      alignment: isAdmin ? Alignment.centerLeft : Alignment.centerRight,
+                      child: Container(
+                        constraints: const BoxConstraints(maxWidth: 420),
+                        margin: const EdgeInsets.only(bottom: AppSpacing.md),
+                        padding: const EdgeInsets.all(AppSpacing.md),
+                        decoration: BoxDecoration(
+                          color: isAdmin ? AppColors.primary.withValues(alpha: 0.08) : AppColors.scaffoldLight,
+                          borderRadius: AppRadius.rMd,
+                          border: Border.all(color: isAdmin ? AppColors.primary.withValues(alpha: 0.2) : AppColors.borderLight),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(isAdmin ? 'Admin • ${_date(f.createdAt)}' : 'Kamu • ${_date(f.createdAt)}',
+                                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: isAdmin ? AppColors.primary : AppColors.textMutedLight)),
+                            const SizedBox(height: 4),
+                            Text(f.isi, style: const TextStyle(height: 1.5)),
+                          ],
+                        ),
                       ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(children: [
-                            const Icon(Icons.admin_panel_settings_rounded, size: 16, color: AppColors.primary),
-                            const SizedBox(width: 6),
-                            Text('Admin • ${_date(f.createdAt)}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.primary)),
-                          ]),
-                          const SizedBox(height: 8),
-                          Text(f.isi, style: const TextStyle(height: 1.5)),
-                        ],
+                    );
+                  }),
+                const SizedBox(height: AppSpacing.sm),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: _replyCtrl,
+                        minLines: 1,
+                        maxLines: 3,
+                        decoration: const InputDecoration(hintText: 'Tulis balasan…'),
                       ),
-                    )).toList(),
-                  ),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    FilledButton(
+                      onPressed: _sending ? null : _sendReply,
+                      child: _sending
+                          ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                          : const Icon(Icons.send_rounded, size: 18),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: AppSpacing.xxl),
         ],

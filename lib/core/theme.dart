@@ -48,8 +48,6 @@ class AppColors {
   static const borderDark = Color(0xFF1F2937);
   static const textMutedLight = Color(0xFF64748B);
   static const textMutedDark = Color(0xFF94A3B8);
-  static const indigoSoft = Color(0xFFEEF2FF);
-  static const skySoft = Color(0xFFE0F2FE);
 }
 
 /// Gradien merek — satu-satunya tempat degradasi warna didefinisikan.
@@ -102,12 +100,6 @@ class AppGradients {
     colors: [Color(0xFF1E293B), Color(0xFF0F172A)],
   );
 
-  /// Aksen sekunder (avatar ring, strip auth).
-  static const accent = LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: [Color(0xFF6366F1), Color(0xFF22D3EE)],
-  );
 }
 
 /// Typography scale shared across pages.

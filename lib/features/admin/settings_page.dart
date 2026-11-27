@@ -57,7 +57,7 @@ class SettingsPage extends StatelessWidget {
                               ? const EdgeInsets.only(right: 12)
                               : const EdgeInsets.only(bottom: 10),
                           child: Material(
-                            color: sel ? AppColors.primary.withOpacity(0.08) : Theme.of(context).cardTheme.color,
+                            color: sel ? AppColors.primary.withValues(alpha: 0.08) : Theme.of(context).cardTheme.color,
                             shape: RoundedRectangleBorder(
                               borderRadius: AppRadius.rMd,
                               side: BorderSide(color: border, width: sel ? 1.5 : 1),
@@ -135,7 +135,7 @@ class SettingsPage extends StatelessWidget {
                     label: const Text('Logout'),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.danger,
-                      side: BorderSide(color: AppColors.danger.withOpacity(0.4)),
+                      side: BorderSide(color: AppColors.danger.withValues(alpha: 0.4)),
                     ),
                   ),
                 ),

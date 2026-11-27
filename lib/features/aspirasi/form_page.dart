@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'dart:typed_data';
+import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
@@ -7,6 +8,7 @@ import '../../core/supabase_client.dart';
 import '../../core/errors.dart';
 import '../../core/theme.dart';
 import '../../core/tokens.dart';
+import '../../core/l10n/l10n.dart';
 import '../../data/repositories/repositories.dart';
 import '../../data/models/models.dart';
 import '../../shared/widgets/components.dart';
@@ -33,6 +35,8 @@ class _FormPageState extends State<FormPage> {
   final List<XFile> _images = [];
   final _picker = ImagePicker();
   bool _anonymous = false;
+  List<Map<String, dynamic>> _similar = [];
+  Timer? _similarTimer;
 
   @override
   void initState() {
@@ -40,10 +44,28 @@ class _FormPageState extends State<FormPage> {
     _repo.getKategori().then((v) {
       if (mounted) setState(() => _kats = v);
     });
+    _ket.addListener(_onKetChanged);
+  }
+
+  void _onKetChanged() {
+    _similarTimer?.cancel();
+    final text = _ket.text.trim();
+    if (_selectedKat == null || text.length < 20) {
+      if (_similar.isNotEmpty) setState(() => _similar = []);
+      return;
+    }
+    _similarTimer = Timer(const Duration(milliseconds: 600), () async {
+      try {
+        final r = await _repo.findSimilar(_selectedKat!, text);
+        if (mounted) setState(() => _similar = r);
+      } catch (_) {}
+    });
   }
 
   @override
   void dispose() {
+    _similarTimer?.cancel();
+    _ket.removeListener(_onKetChanged);
     _nis.dispose();
     _lokasi.dispose();
     _ket.dispose();
@@ -113,27 +135,58 @@ class _FormPageState extends State<FormPage> {
               solusiDiharapkan: _solusi.text.trim().isEmpty ? null : _solusi.text.trim(),
               bukti: urls.isEmpty ? null : urls,
             );
+       if (!mounted) return;
+      final aspirasi = await _repo.getAspirasiById(id);
+      final code = aspirasi?.trackingCode;
       if (!mounted) return;
       await showDialog(
         context: context,
         builder: (_) => AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: AppRadius.rLg),
           icon: const Icon(Icons.check_circle_outline, color: AppColors.success, size: 44),
-          title: const Text('Aduan Terkirim', textAlign: TextAlign.center),
+          title: Text(context.tr('common.submittedTitle'), textAlign: TextAlign.center),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text('Simpan ID aduan berikut untuk mengecek status:'),
+              Text(context.tr('common.keepId')),
               const SizedBox(height: 12),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                 decoration: BoxDecoration(
-                  color: AppColors.primary.withOpacity(0.10),
+                  color: AppColors.primary.withValues(alpha: 0.10),
                   borderRadius: AppRadius.rMd,
-                  border: Border.all(color: AppColors.primary.withOpacity(0.25)),
+                  border: Border.all(color: AppColors.primary.withValues(alpha: 0.25)),
                 ),
                 child: Text('#$id', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18, color: AppColors.primary)),
               ),
+              if (code != null) ...[
+                const SizedBox(height: 12),
+                Text(context.tr('common.trackingCode'), style: AppText.muted(context)),
+                const SizedBox(height: 6),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: AppColors.success.withValues(alpha: 0.10),
+                    borderRadius: AppRadius.rMd,
+                    border: Border.all(color: AppColors.success.withValues(alpha: 0.25)),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(code, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: AppColors.success, letterSpacing: 1.2)),
+                      const SizedBox(width: 8),
+                      IconButton(
+                        icon: const Icon(Icons.copy_rounded, size: 18),
+                        tooltip: context.tr('util.copy'),
+                        onPressed: () {
+                          Clipboard.setData(ClipboardData(text: code));
+                          Toast.show(context, context.tr('util.copied'));
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ],
           ),
           actions: [
@@ -218,9 +271,9 @@ class _FormPageState extends State<FormPage> {
       children: [
         Container(
           decoration: BoxDecoration(
-            color: AppColors.primary.withOpacity(0.05),
+            color: AppColors.primary.withValues(alpha: 0.05),
             borderRadius: AppRadius.rMd,
-            border: Border.all(color: AppColors.primary.withOpacity(0.15)),
+            border: Border.all(color: AppColors.primary.withValues(alpha: 0.15)),
           ),
           child: SwitchListTile(
             contentPadding: const EdgeInsets.symmetric(horizontal: 12),
@@ -255,9 +308,9 @@ class _FormPageState extends State<FormPage> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: AppColors.success.withOpacity(0.08),
+                color: AppColors.success.withValues(alpha: 0.08),
                 borderRadius: AppRadius.rMd,
-                border: Border.all(color: AppColors.success.withOpacity(0.3)),
+                border: Border.all(color: AppColors.success.withValues(alpha: 0.3)),
               ),
               child: Row(children: [
                 const Icon(Icons.check_circle, size: 18, color: AppColors.success),
@@ -288,12 +341,15 @@ class _FormPageState extends State<FormPage> {
               return ChoiceChip(
                 label: Text(k.ket),
                 selected: sel,
-                selectedColor: AppColors.primary.withOpacity(0.15),
+                selectedColor: AppColors.primary.withValues(alpha: 0.15),
                 labelStyle: TextStyle(
                   fontWeight: sel ? FontWeight.w700 : FontWeight.w500,
                   color: sel ? AppColors.primary : null,
                 ),
-                onSelected: (_) => setState(() => _selectedKat = k.id),
+                onSelected: (_) => setState(() {
+                  _selectedKat = k.id;
+                  _onKetChanged();
+                }),
               );
             }).toList(),
           ),
@@ -312,6 +368,36 @@ class _FormPageState extends State<FormPage> {
             prefixIcon: Icon(Icons.description_outlined),
           ),
         ),
+        if (_similar.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.md),
+          Container(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            decoration: BoxDecoration(
+              color: AppColors.warning.withValues(alpha: 0.08),
+              borderRadius: AppRadius.rMd,
+              border: Border.all(color: AppColors.warning.withValues(alpha: 0.3)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(children: [
+                  const Icon(Icons.info_outline, size: 16, color: AppColors.warning),
+                  const SizedBox(width: 6),
+                  Text(context.tr('common.similar'), style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.warning)),
+                ]),
+                const SizedBox(height: 6),
+                for (final s in _similar)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 2),
+                    child: Text('• #${s['id']} — ${s['status']} (${s['tracking_code']})',
+                        style: Theme.of(context).textTheme.bodySmall),
+                  ),
+                const SizedBox(height: 6),
+                Text(context.tr('common.submitAnyway'), style: AppText.muted(context, base: Theme.of(context).textTheme.bodySmall)),
+              ],
+            ),
+          ),
+        ],
         const SizedBox(height: AppSpacing.lg),
         TextField(
           controller: _solusi,

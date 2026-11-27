@@ -179,7 +179,7 @@ class _StatusPageState extends State<StatusPage> {
                 return ChoiceChip(
                   label: Text('$f ($count)'),
                   selected: sel,
-                  selectedColor: AppColors.primary.withOpacity(0.15),
+                  selectedColor: AppColors.primary.withValues(alpha: 0.15),
                   labelStyle: TextStyle(fontWeight: sel ? FontWeight.w700 : FontWeight.w500, color: sel ? AppColors.primary : null),
                   onSelected: (_) => setState(() => _filter = f),
                 );
@@ -253,7 +253,7 @@ class _StatusPageState extends State<StatusPage> {
               const SizedBox(width: 12),
               Text(created, style: AppText.muted(context, base: Theme.of(context).textTheme.bodySmall)),
               const SizedBox(width: 4),
-              Icon(Icons.chevron_right_rounded, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.3)),
+              Icon(Icons.chevron_right_rounded, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.3)),
             ],
           ),
         ],

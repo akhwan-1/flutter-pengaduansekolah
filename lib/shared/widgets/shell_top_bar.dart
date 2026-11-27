@@ -1,10 +1,15 @@
+import 'dart:async';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/theme.dart';
 import '../../core/tokens.dart';
+import '../../data/models/models.dart';
+import '../../data/repositories/repositories.dart';
 import '../../features/auth/auth_provider.dart';
 import 'theme_toggle.dart';
+import 'locale_toggle.dart';
 
 /// Tombol kembali (untuk halaman detail/form) di dalam top bar.
 class ShellBackButton extends StatelessWidget {
@@ -15,7 +20,7 @@ class ShellBackButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return IconButton(
       onPressed: onBack ?? () => context.pop(),
-      tooltip: 'Kembali',
+      tooltip: context.tr('util.back'),
       icon: const Icon(Icons.arrow_back_rounded, size: 20),
     );
   }
@@ -87,40 +92,41 @@ class _InitialAvatar extends StatelessWidget {
 /// Menu akun di top bar: avatar bergradien, nama & peran nyata, plus aksi keluar.
 class AccountMenu extends StatelessWidget {
   final String profileRoute;
-  final String profileLabel;
+  final String? profileLabel;
   final IconData profileIcon;
 
   const AccountMenu({
     super.key,
     this.profileRoute = '/app/profile',
-    this.profileLabel = 'Profil Saya',
+    this.profileLabel,
     this.profileIcon = Icons.person_outline_rounded,
   });
 
-  String _name(AuthProvider auth) {
+  String _name(BuildContext context, AuthProvider auth) {
     final p = auth.profile ?? const <String, dynamic>{};
     final nama = (p['nama'] as String?)?.trim();
     if (nama != null && nama.isNotEmpty) return nama;
     final username = (p['username'] as String?)?.trim();
     if (username != null && username.isNotEmpty) return username;
-    return auth.role == 'admin' ? 'Administrator' : 'Siswa';
+    return auth.role == 'admin' ? context.tr('util.administrator') : context.tr('util.student');
   }
 
-  String _role(AuthProvider auth) {
+  String _role(BuildContext context, AuthProvider auth) {
     final p = auth.profile ?? const <String, dynamic>{};
     final kelas = p['kelas'] as String?;
-    if (auth.role == 'admin') return 'Administrator';
-    return (kelas != null && kelas.isNotEmpty) ? 'Kelas $kelas' : 'Siswa';
+    if (auth.role == 'admin') return context.tr('util.administrator');
+    return (kelas != null && kelas.isNotEmpty) ? '${context.tr('reg.kelas')} $kelas' : context.tr('util.student');
   }
 
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
-    final name = _name(auth);
+    final name = _name(context, auth);
     final initial = name.isNotEmpty ? name[0].toUpperCase() : '?';
+    final profileText = profileLabel ?? context.tr('util.myProfile');
 
     return PopupMenuButton<String>(
-      tooltip: 'Menu akun',
+      tooltip: context.tr('util.accountMenu'),
       onSelected: (v) async {
         if (v == 'logout') {
           await context.read<AuthProvider>().signOut();
@@ -150,7 +156,7 @@ class AccountMenu extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
-                    Text(_role(auth), style: AppText.caption(context)),
+                    Text(_role(context, auth), style: AppText.caption(context)),
                   ],
                 ),
               ),
@@ -160,14 +166,14 @@ class AccountMenu extends StatelessWidget {
         const PopupMenuDivider(height: 1),
         PopupMenuItem<String>(
           value: profileRoute,
-          child: Row(children: [Icon(profileIcon, size: 18), const SizedBox(width: 10), Text(profileLabel)]),
+          child: Row(children: [Icon(profileIcon, size: 18), const SizedBox(width: 10), Text(profileText)]),
         ),
-        const PopupMenuItem<String>(
+        PopupMenuItem<String>(
           value: 'logout',
           child: Row(children: [
-            Icon(Icons.logout_rounded, size: 18, color: AppColors.danger),
-            SizedBox(width: 10),
-            Text('Keluar', style: TextStyle(color: AppColors.danger)),
+            const Icon(Icons.logout_rounded, size: 18, color: AppColors.danger),
+            const SizedBox(width: 10),
+            Text(context.tr('util.logout'), style: const TextStyle(color: AppColors.danger)),
           ]),
         ),
       ],
@@ -201,8 +207,117 @@ class AccountMenu extends StatelessWidget {
   }
 }
 
-/// Utilitas kanan standar kedua shell: ganti tema + menu akun.
+/// Bell notifikasi global (dipakai di top bar kedua shell).
+class NotificationBell extends StatefulWidget {
+  final String profileRoute;
+  const NotificationBell({super.key, this.profileRoute = '/app/complaints'});
+
+  @override
+  State<NotificationBell> createState() => _NotificationBellState();
+}
+
+class _NotificationBellState extends State<NotificationBell> {
+  final _repo = NotifikasiRepository();
+  List<Notifikasi> _items = const [];
+  Timer? _timer;
+
+  String? get _nis => context.read<AuthProvider>().profile?['nis'] as String?;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+    _timer = Timer.periodic(const Duration(seconds: 30), (_) => _load());
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    final nis = _nis;
+    if (nis == null || nis.isEmpty) return;
+    try {
+      final list = await _repo.list(nis);
+      if (mounted) setState(() => _items = list);
+    } catch (_) {}
+  }
+
+  int get _unread => _items.where((n) => !n.dibaca).length;
+
+  @override
+  Widget build(BuildContext context) {
+    final nis = _nis;
+    if (nis == null || nis.isEmpty) return const SizedBox.shrink();
+    return PopupMenuButton<int>(
+      tooltip: context.tr('util.notifications'),
+      onSelected: (id) async {
+        await _repo.markRead(id, nis);
+        if (mounted) context.go(widget.profileRoute);
+        _load();
+      },
+      itemBuilder: (_) {
+        if (_items.isEmpty) {
+          return [
+            PopupMenuItem<int>(
+              enabled: false,
+              child: Text(context.tr('common.noNotifications')),
+            ),
+          ];
+        }
+        return _items.take(8).map((n) {
+          return PopupMenuItem<int>(
+            value: n.id,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(n.dibaca ? Icons.notifications_none : Icons.notifications_active, size: 16, color: n.dibaca ? null : AppColors.primary),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(n.judul, style: TextStyle(fontWeight: n.dibaca ? FontWeight.w500 : FontWeight.w700, fontSize: 13)),
+                      Text(n.isi, style: AppText.caption(context), maxLines: 2, overflow: TextOverflow.ellipsis),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          );
+        }).toList();
+      },
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          const Padding(
+            padding: EdgeInsets.all(8),
+            child: Icon(Icons.notifications_outlined, size: 20),
+          ),
+          if (_unread > 0)
+            Positioned(
+              right: 6,
+              top: 6,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                decoration: BoxDecoration(color: AppColors.danger, borderRadius: AppRadius.rPill),
+                child: Text('$_unread', style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800)),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Utilitas kanan standar kedua shell: notifikasi + tema + bahasa + menu akun.
 List<Widget> shellActions(BuildContext context, {String profileRoute = '/app/profile'}) => [
+      NotificationBell(profileRoute: profileRoute),
       const ThemeToggle(),
+      const LocaleToggle(),
       AccountMenu(profileRoute: profileRoute),
     ];
+

@@ -136,7 +136,7 @@ class _ComplaintsPageState extends State<ComplaintsPage> {
               return ChoiceChip(
                 label: Text('$f ($count)'),
                 selected: sel,
-                selectedColor: AppColors.primary.withOpacity(0.15),
+                selectedColor: AppColors.primary.withValues(alpha: 0.15),
                 labelStyle: TextStyle(fontWeight: sel ? FontWeight.w700 : FontWeight.w500, color: sel ? AppColors.primary : null),
                 onSelected: (_) => setState(() => _statusFilter = f),
               );
@@ -301,7 +301,7 @@ class _ComplaintsPageState extends State<ComplaintsPage> {
                   const SizedBox(width: 8),
                   Text('${a.progress}%', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
                   const SizedBox(width: 8),
-                  Icon(Icons.chevron_right_rounded, size: 20, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.3)),
+                  Icon(Icons.chevron_right_rounded, size: 20, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.3)),
                 ]),
               ],
             ),
