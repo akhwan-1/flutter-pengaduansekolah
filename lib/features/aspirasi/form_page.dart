@@ -31,6 +31,7 @@ class _FormPageState extends State<FormPage> {
   bool _saving = false;
   bool _verifying = false;
   String? _nama;
+  String? _kelas;
   String? _nisError;
   final List<XFile> _images = [];
   final _picker = ImagePicker();
@@ -85,9 +86,9 @@ class _FormPageState extends State<FormPage> {
     final siswa = await _repo.verifySiswa(nis);
     if (!mounted) return;
     if (siswa == null) {
-      setState(() { _nisError = 'NIS tidak terdaftar'; _verifying = false; });
+      setState(() { _nisError = context.tr('stt.notFound'); _verifying = false; });
     } else {
-      setState(() { _nama = siswa['nama'] as String?; _verifying = false; });
+      setState(() { _nama = siswa['nama'] as String?; _kelas = siswa['kelas'] as String?; _verifying = false; });
     }
   }
 
@@ -114,11 +115,11 @@ class _FormPageState extends State<FormPage> {
   Future<void> _submit() async {
     final nis = _nis.text.trim();
     if (!_anonymous && _nama == null) {
-      Toast.show(context, 'Verifikasi NIS terlebih dahulu', error: true);
+      Toast.show(context, context.tr('form.verifyFirst'), error: true);
       return;
     }
     if (_selectedKat == null || _lokasi.text.trim().isEmpty || _ket.text.trim().isEmpty) {
-      Toast.show(context, 'Lengkapi kategori, lokasi, dan keterangan', error: true);
+      Toast.show(context, context.tr('form.completeFields'), error: true);
       return;
     }
     setState(() => _saving = true);
@@ -201,17 +202,17 @@ class _FormPageState extends State<FormPage> {
                 TextButton.icon(
                   onPressed: () async {
                     await Clipboard.setData(ClipboardData(text: '#$id'));
-                    if (mounted) Toast.show(context, 'ID aduan disalin');
+                    if (mounted) Toast.show(context, context.tr('form.copiedCode'));
                   },
                   icon: const Icon(Icons.copy_rounded, size: 18),
-                  label: const Text('Salin ID'),
+                  label: Text(context.tr('form.copyCode')),
                 ),
                 const SizedBox(width: 8),
                 SizedBox(
                   width: 200,
                   child: FilledButton(
                     onPressed: () { Navigator.pop(context); context.go('/app/complaints'); },
-                    child: const Text('Lihat Status'),
+                    child: Text(context.tr('form.viewStatus')),
                   ),
                 ),
               ],
@@ -234,11 +235,11 @@ class _FormPageState extends State<FormPage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
            PageHeader(title: context.tr('form.title'), subtitle: context.tr('form.description')),
-          _section(context, 1, 'Identitas Pelapor', child: _identitySection(context)),
+          _section(context, 1, context.tr('form.identity'), child: _identitySection(context)),
           const SizedBox(height: AppSpacing.lg),
-          _section(context, 2, 'Detail Aduan', child: _detailSection(context)),
+          _section(context, 2, context.tr('form.detail'), child: _detailSection(context)),
           const SizedBox(height: AppSpacing.lg),
-          _section(context, 3, 'Bukti Foto (opsional)', child: _evidenceSection(context)),
+          _section(context, 3, context.tr('form.evidenceOptional'), child: _evidenceSection(context)),
           const SizedBox(height: AppSpacing.xl),
           SizedBox(
             height: 52,
@@ -247,7 +248,7 @@ class _FormPageState extends State<FormPage> {
               icon: _saving
                   ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                   : const Icon(Icons.send_rounded),
-              label: Text(_saving ? 'Mengirim...' : 'Kirim Aduan'),
+              label: Text(_saving ? context.tr('util.loading') : context.tr('form.submit')),
             ),
           ),
           const SizedBox(height: AppSpacing.xxl),
@@ -282,8 +283,8 @@ class _FormPageState extends State<FormPage> {
           ),
           child: SwitchListTile(
             contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-            title: const Text('Lapor sebagai anonim', style: TextStyle(fontWeight: FontWeight.w600)),
-            subtitle: const Text('Identitas tidak ditampilkan pada aduan', style: TextStyle(fontSize: 12)),
+            title: Text(context.tr('form.anonTitle'), style: TextStyle(fontWeight: FontWeight.w600)),
+            subtitle: Text(context.tr('form.anonSub'), style: TextStyle(fontSize: 12)),
             value: _anonymous,
             onChanged: (v) => setState(() => _anonymous = v),
           ),
@@ -296,14 +297,14 @@ class _FormPageState extends State<FormPage> {
               textInputAction: TextInputAction.done,
               decoration: InputDecoration(
                 labelText: 'NIS',
-                hintText: 'Masukkan NIS lalu tekan centang',
+                hintText: context.tr('form.enterNis'),
                 prefixIcon: const Icon(Icons.badge_outlined),
                 errorText: _nisError,
                 suffixIcon: _verifying
                     ? const Padding(padding: EdgeInsets.all(12), child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)))
                     : IconButton(
                         icon: const Icon(Icons.check_circle_outline, color: AppColors.primary),
-                        tooltip: 'Verifikasi NIS',
+                        tooltip: context.tr('form.verifyNis'),
                         onPressed: _verifyNis,
                       ),
               ),
@@ -320,7 +321,7 @@ class _FormPageState extends State<FormPage> {
               child: Row(children: [
                 const Icon(Icons.verified_user_outlined, size: 18, color: AppColors.primary),
                 const SizedBox(width: 8),
-                Expanded(child: Text('Melapor sebagai:  (NIS: )',
+                Expanded(child: Text('${context.tr('form.as')}: ${_nama ?? '-'} (NIS: ${_nis.text})',
                     style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.primary))),
               ]),
             ),
@@ -336,7 +337,7 @@ class _FormPageState extends State<FormPage> {
               child: Row(children: [
                 const Icon(Icons.check_circle, size: 18, color: AppColors.success),
                 const SizedBox(width: 8),
-                Expanded(child: Text(' - Kelas ', style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.success))),
+                Expanded(child: Text('${_nama ?? '-'} - ${context.tr('reg.kelas')}: ${_kelas ?? '-'}', style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.success))),
               ]),
             ),
           ],
@@ -349,7 +350,7 @@ class _FormPageState extends State<FormPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Kategori *', style: AppText.muted(context, base: Theme.of(context).textTheme.labelLarge)),
+        Text(context.tr('form.categoryLabel'), style: AppText.muted(context, base: Theme.of(context).textTheme.labelLarge)),
         const SizedBox(height: 10),
         if (_kats.isEmpty)
           const LoadingSkeleton(lines: 2, height: 32)
@@ -377,15 +378,15 @@ class _FormPageState extends State<FormPage> {
         const SizedBox(height: AppSpacing.lg),
         TextField(
           controller: _lokasi,
-          decoration: const InputDecoration(labelText: 'Lokasi *', hintText: 'cth. Ruang 3B, Lab IPA', prefixIcon: Icon(Icons.place_outlined)),
+          decoration: InputDecoration(labelText: context.tr('form.locationLabel'), hintText: context.tr('form.locationHint'), prefixIcon: const Icon(Icons.place_outlined)),
         ),
         const SizedBox(height: AppSpacing.lg),
         TextField(
           controller: _ket,
           maxLines: 4,
-          decoration: const InputDecoration(
-            labelText: 'Keterangan *',
-            hintText: 'Jelaskan kerusakan yang terjadi...',
+        decoration: InputDecoration(
+          labelText: context.tr('form.remarkLabel'),
+          hintText: context.tr('form.descPlaceholder'),
             prefixIcon: Icon(Icons.description_outlined),
           ),
         ),
@@ -410,7 +411,7 @@ class _FormPageState extends State<FormPage> {
                   for (final s in _similar)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 2),
-                      child: Text('• ${s['tracking_code']} — ${s['status']}',
+                      child: Text('• ${s['tracking_code']} — ${context.l10n.statusLabel(s['status'] as String? ?? '')}',
                           style: Theme.of(context).textTheme.bodySmall),
                     ),
                 const SizedBox(height: 6),
@@ -423,10 +424,10 @@ class _FormPageState extends State<FormPage> {
         TextField(
           controller: _solusi,
           maxLines: 3,
-          decoration: const InputDecoration(
-            labelText: 'Solusi yang diharapkan',
-            hintText: 'Opsional — apa yang kamu harapkan?',
-            prefixIcon: Icon(Icons.lightbulb_outline),
+          decoration: InputDecoration(
+            labelText: context.tr('form.expectedLabel'),
+            hintText: context.tr('form.expectedPlaceholder'),
+            prefixIcon: const Icon(Icons.lightbulb_outline),
           ),
         ),
       ],
@@ -437,7 +438,7 @@ class _FormPageState extends State<FormPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Maksimal 5 foto, format JPG/PNG/WebP, ukuran ≤ 5MB', style: AppText.muted(context, base: Theme.of(context).textTheme.bodySmall)),
+        Text(context.tr('form.maxPhotos'), style: AppText.muted(context, base: Theme.of(context).textTheme.bodySmall)),
         const SizedBox(height: 12),
         Wrap(
           spacing: 10,
@@ -466,7 +467,7 @@ class _FormPageState extends State<FormPage> {
                     right: 4,
                     top: 4,
                     child: Tooltip(
-                      message: 'Hapus foto',
+                      message: context.tr('form.removePhoto'),
                       child: InkWell(
                         onTap: () => setState(() => _images.removeAt(i)),
                         borderRadius: AppRadius.rPill,
@@ -484,7 +485,7 @@ class _FormPageState extends State<FormPage> {
             OutlinedButton.icon(
               onPressed: _pickImages,
               icon: const Icon(Icons.add_photo_alternate_outlined),
-              label: const Text('Tambah Foto'),
+              label: Text(context.tr('form.addPhoto')),
               style: OutlinedButton.styleFrom(fixedSize: const Size(150, 88)),
             ),
           ],

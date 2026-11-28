@@ -33,19 +33,19 @@ class SettingsPage extends StatelessWidget {
 
           // Appearance
           SectionCard(
-            title: 'Tampilan',
+            title: context.tr('set.theme'),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Mode tema', style: AppText.muted(context)),
+                Text(context.tr('set.themeMode'), style: AppText.muted(context)),
                 const SizedBox(height: 12),
                 LayoutBuilder(
                   builder: (context, c) {
                     final wide = c.maxWidth >= 520;
                     final options = [
-                      (ThemeMode.system, Icons.brightness_auto_outlined, 'Ikut Sistem'),
-                      (ThemeMode.light, Icons.light_mode_outlined, 'Terang'),
-                      (ThemeMode.dark, Icons.dark_mode_outlined, 'Gelap'),
+                      (ThemeMode.system, Icons.brightness_auto_outlined, context.tr('set.followSystem')),
+                      (ThemeMode.light, Icons.light_mode_outlined, context.tr('set.light')),
+                      (ThemeMode.dark, Icons.dark_mode_outlined, context.tr('set.dark')),
                     ];
                     Widget tile((ThemeMode, IconData, String) o) {
                       final sel = current == o.$1;
@@ -101,11 +101,11 @@ class SettingsPage extends StatelessWidget {
 
           // About
           SectionCard(
-            title: 'Tentang',
+            title: context.tr('set.appName'),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const InfoRow(label: 'Aplikasi', value: 'Pengaduan Sarana Sekolah'),
+                InfoRow(label: context.tr('set.application'), value: context.tr('set.appName')),
                 const InfoRow(label: 'Versi', value: '1.0.0'),
                 const InfoRow(label: 'Backend', value: 'Supabase'),
                 const InfoRow(label: 'Framework', value: 'Flutter Web'),
@@ -119,12 +119,12 @@ class SettingsPage extends StatelessWidget {
 
           // Account
           SectionCard(
-            title: 'Akun',
+            title: context.tr('util.accountMenu'),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'Keluar dari sesi admin saat ini.',
+                  context.tr('set.logoutDesc'),
                   style: AppText.muted(context),
                 ),
                 const SizedBox(height: AppSpacing.lg),
@@ -133,7 +133,7 @@ class SettingsPage extends StatelessWidget {
                   child: OutlinedButton.icon(
                     onPressed: () => _logout(context),
                     icon: const Icon(Icons.logout_rounded),
-                    label: const Text('Logout'),
+                    label: Text(context.tr('set.logout')),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.danger,
                       side: BorderSide(color: AppColors.danger.withValues(alpha: 0.4)),
@@ -186,17 +186,17 @@ class _AuditSectionState extends State<_AuditSection> {
   @override
   Widget build(BuildContext context) {
     return SectionCard(
-      title: 'Aktivitas Terakhir',
+      title: context.tr('set.activity'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              Expanded(child: Text('Log perubahan data terbaru (20 terakhir).', style: AppText.muted(context))),
+              Expanded(child: Text(context.tr('set.changeLog'), style: AppText.muted(context))),
               IconButton(
                 onPressed: _loading ? null : _load,
                 icon: const Icon(Icons.refresh_rounded, size: 20),
-                tooltip: 'Muat ulang',
+                tooltip: context.tr('common.reload'),
               ),
             ],
           ),
@@ -206,7 +206,7 @@ class _AuditSectionState extends State<_AuditSection> {
           else if (_error != null)
             Text(_error!, style: const TextStyle(color: AppColors.danger, fontSize: 13))
           else if (_items.isEmpty)
-            Text('Belum ada aktivitas tercatat.', style: AppText.muted(context))
+            Text(context.tr('set.noActivity'), style: AppText.muted(context))
           else
             ..._items.map((e) => Padding(
                   padding: const EdgeInsets.only(bottom: 10),

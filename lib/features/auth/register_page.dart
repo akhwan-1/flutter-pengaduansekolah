@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/theme.dart';
 import '../../core/tokens.dart';
 import '../../shared/widgets/components.dart';
@@ -47,21 +48,21 @@ class _RegisterPageState extends State<RegisterPage> {
     return AppColors.success;
   }
 
-  String _strengthLabel() {
+  String _strengthLabel(BuildContext context) {
     if (_pass.text.isEmpty) return '';
-    if (_strength < 0.4) return 'Lemah';
-    if (_strength < 0.7) return 'Sedang';
-    return 'Kuat';
+    if (_strength < 0.4) return context.tr('reg.weak');
+    if (_strength < 0.7) return context.tr('reg.medium');
+    return context.tr('reg.strong');
   }
 
   Future<void> _submit(AuthProvider auth) async {
     final ok = await auth.registerSiswa(_nis.text.trim(), _nama.text.trim(), _kelas.text.trim(), _pass.text);
     if (!mounted) return;
     if (ok) {
-      Toast.show(context, 'Registrasi berhasil — menunggu approval admin');
+      Toast.show(context, context.tr('reg.success'));
       context.go('/login');
     } else {
-      Toast.show(context, auth.error ?? 'Registrasi gagal', error: true);
+      Toast.show(context, auth.error ?? context.tr('reg.failed'), error: true);
     }
   }
 
@@ -70,42 +71,42 @@ class _RegisterPageState extends State<RegisterPage> {
     final auth = context.watch<AuthProvider>();
 
     return AuthShell(
-      title: 'Bergabung',
-      subtitle: 'Buat akun siswa, ajukan aduan sarana sekolah, dan ikuti progres perbaikannya secara transparan.',
+      title: context.tr('reg.join'),
+      subtitle: context.tr('reg.joinSub'),
       formMaxWidth: 460,
-      highlights: const [
+      highlights: [
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            BrandStep(icon: Icons.badge_outlined, text: 'Daftar dengan NIS'),
-            BrandStep(icon: Icons.hourglass_top_rounded, text: 'Menunggu approval admin'),
-            BrandStep(icon: Icons.rocket_launch_rounded, text: 'Mulai laporkan aduan'),
+            BrandStep(icon: Icons.badge_outlined, text: context.tr('reg.step1')),
+            BrandStep(icon: Icons.hourglass_top_rounded, text: context.tr('reg.step2')),
+            BrandStep(icon: Icons.rocket_launch_rounded, text: context.tr('reg.step3')),
           ],
         ),
       ],
       children: [
-        Text('Buat Akun Siswa', style: AppText.pageTitle(context)),
+        Text(context.tr('reg.createTitle'), style: AppText.pageTitle(context)),
         const SizedBox(height: 6),
-        Text('Daftar untuk melaporkan dan memantau aduan.', style: AppText.muted(context)),
+        Text(context.tr('reg.createSub'), style: AppText.muted(context)),
         const SizedBox(height: 24),
         TextField(
           controller: _nis,
           textInputAction: TextInputAction.next,
-          decoration: const InputDecoration(
-              labelText: 'NIS', prefixIcon: Icon(Icons.badge_outlined), helperText: 'Nomor induk siswa'),
+           decoration: InputDecoration(
+               labelText: context.tr('reg.nis'), prefixIcon: const Icon(Icons.badge_outlined), helperText: context.tr('reg.nisHelp')),
         ),
         const SizedBox(height: 14),
         TextField(
           controller: _nama,
           textInputAction: TextInputAction.next,
-          decoration: const InputDecoration(labelText: 'Nama Lengkap', prefixIcon: Icon(Icons.person_outline)),
+          decoration: InputDecoration(labelText: context.tr('reg.fullName'), prefixIcon: Icon(Icons.person_outline)),
         ),
         const SizedBox(height: 14),
         TextField(
           controller: _kelas,
           textInputAction: TextInputAction.next,
-          decoration: const InputDecoration(
-              labelText: 'Kelas', prefixIcon: Icon(Icons.class_outlined), hintText: 'cth. XI IPA 2'),
+           decoration: InputDecoration(
+               labelText: context.tr('reg.kelas'), prefixIcon: const Icon(Icons.class_outlined), hintText: context.tr('reg.kelasHint')),
         ),
         const SizedBox(height: 14),
         TextField(
@@ -114,11 +115,11 @@ class _RegisterPageState extends State<RegisterPage> {
           onChanged: (_) => setState(() {}),
           onSubmitted: (_) => _submit(auth),
           decoration: InputDecoration(
-            labelText: 'Password',
+            labelText: context.tr('auth.password'),
             prefixIcon: const Icon(Icons.lock_outline),
             suffixIcon: IconButton(
               icon: Icon(_obscure ? Icons.visibility_off_outlined : Icons.visibility_outlined),
-              tooltip: _obscure ? 'Tampilkan password' : 'Sembunyikan password',
+              tooltip: _obscure ? context.tr('reg.showPw') : context.tr('reg.hidePw'),
               onPressed: () => setState(() => _obscure = !_obscure),
             ),
           ),
@@ -139,7 +140,7 @@ class _RegisterPageState extends State<RegisterPage> {
                 ),
               ),
               const SizedBox(width: 10),
-              Text(_strengthLabel(),
+                  Text(_strengthLabel(context),
                   style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: _strengthColor())),
             ],
           ),
@@ -152,12 +153,12 @@ class _RegisterPageState extends State<RegisterPage> {
             borderRadius: AppRadius.rMd,
             border: Border.all(color: AppColors.warning.withValues(alpha: 0.3)),
           ),
-          child: const Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Icon(Icons.info_outline, size: 18, color: AppColors.warning),
             SizedBox(width: 8),
             Expanded(
               child: Text(
-                'Akun perlu disetujui admin sebelum bisa dipakai masuk.',
+                context.tr('reg.pendingNotice'),
                 style: TextStyle(fontSize: 13, color: AppColors.warning),
               ),
             ),
@@ -189,15 +190,15 @@ class _RegisterPageState extends State<RegisterPage> {
                     height: 20,
                     width: 20,
                     child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                : const Text('Daftar'),
+                : Text(context.tr('reg.submit')),
           ),
         ),
         const SizedBox(height: 8),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text('Sudah punya akun?', style: AppText.muted(context)),
-            TextButton(onPressed: () => context.go('/login'), child: const Text('Masuk')),
+            Text(context.tr('reg.haveAccount'), style: AppText.muted(context)),
+            TextButton(onPressed: () => context.go('/login'), child: Text(context.tr('auth.login'))),
           ],
         ),
       ],

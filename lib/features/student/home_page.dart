@@ -80,7 +80,7 @@ class _StudentHomePageState extends State<StudentHomePage> {
                       style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: AppColors.primary, padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16)),
                       onPressed: () => context.go('/app/complaints/new'),
                       icon: const Icon(Icons.add_circle_outline),
-                      label: const Text('Buat Aduan'),
+                      label: Text(context.tr('home.newComplaint')),
                     ),
                   ])
                 : Column(
@@ -106,21 +106,21 @@ class _StudentHomePageState extends State<StudentHomePage> {
           ResponsiveGrid(
             minTileWidth: 190,
             children: [
-              StatCard(label: 'Total Aduan', value: '$total', icon: Icons.assignment_outlined, color: AppColors.primary),
+              StatCard(label: context.tr('home.total'), value: '$total', icon: Icons.assignment_outlined, color: AppColors.primary),
               StatCard(
-                label: 'Menunggu',
+                label: context.tr('dash.pending'),
                 value: '$menunggu',
                 icon: Icons.schedule_rounded,
                 color: AppText.muted(context).color ?? AppColors.textMutedLight,
               ),
-              StatCard(label: 'Diproses', value: '$proses', icon: Icons.engineering_outlined, color: AppColors.warning),
-              StatCard(label: 'Selesai', value: '$selesai', icon: Icons.check_circle_outline, color: AppColors.success),
+              StatCard(label: context.tr('dash.progress'), value: '$proses', icon: Icons.engineering_outlined, color: AppColors.warning),
+              StatCard(label: context.tr('dash.resolved'), value: '$selesai', icon: Icons.check_circle_outline, color: AppColors.success),
             ],
           ),
           const SizedBox(height: AppSpacing.xl),
 
           // Quick actions
-          Text('Menu Cepat', style: AppText.sectionTitle(context)),
+          Text(context.tr('home.quickMenu'), style: AppText.sectionTitle(context)),
           const SizedBox(height: AppSpacing.lg),
           Wrap(
             spacing: AppSpacing.lg,
@@ -130,14 +130,14 @@ class _StudentHomePageState extends State<StudentHomePage> {
                 width: 260,
                 child: HoverCard(
                   onTap: () => context.go('/app/complaints'),
-                  child: _actionContent(context, Icons.assignment_outlined, 'Aduan Saya', 'Lihat status & feedback'),
+                  child: _actionContent(context, Icons.assignment_outlined, context.tr('nav.mine'), context.tr('home.viewStatus')),
                 ),
               ),
               SizedBox(
                 width: 260,
                 child: HoverCard(
                   onTap: () => context.go('/app/profile'),
-                  child: _actionContent(context, Icons.person_outline, 'Profil', 'Kelola akun & logout'),
+                  child: _actionContent(context, Icons.person_outline, context.tr('nav.profile'), context.tr('home.manageAccount')),
                 ),
               ),
             ],
@@ -147,18 +147,18 @@ class _StudentHomePageState extends State<StudentHomePage> {
           // Recent
           Row(
             children: [
-              Expanded(child: Text('Aduan Terbaru', style: AppText.sectionTitle(context))),
-              TextButton(onPressed: () => context.go('/app/complaints'), child: const Text('Lihat semua →')),
+              Expanded(child: Text(context.tr('dash.recent'), style: AppText.sectionTitle(context))),
+              TextButton(onPressed: () => context.go('/app/complaints'), child: Text(context.tr('common.viewAll'))),
             ],
           ),
           const SizedBox(height: AppSpacing.sm),
           if (_loading)
             const SectionCard(child: LoadingSkeleton(lines: 4))
           else if (_items.isEmpty)
-            const SectionCard(
+            SectionCard(
               child: EmptyState(
-                title: 'Belum ada aduan',
-                subtitle: 'Mulai laporkan kerusakan sarana sekolah',
+                title: context.tr('home.empty'),
+                subtitle: context.tr('home.emptySub'),
                 icon: Icons.inbox_outlined,
               ),
             )
@@ -181,10 +181,10 @@ class _StudentHomePageState extends State<StudentHomePage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('Ada yang rusak di sekolah?', style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800)),
+        Text(context.tr('home.broken'), style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800)),
         const SizedBox(height: 8),
         Text(
-          'Laporkan dalam hitungan detik dan pantau progres perbaikannya secara real-time.',
+          context.tr('home.tagline'),
           style: TextStyle(color: Colors.white.withValues(alpha: 0.85), height: 1.5),
         ),
       ],

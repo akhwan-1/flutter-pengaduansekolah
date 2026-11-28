@@ -51,7 +51,7 @@ class _StatusPageState extends State<StatusPage> {
     try {
       final siswa = await _repo.verifySiswa(nis);
       if (siswa == null) {
-        setState(() { _error = 'NIS tidak terdaftar'; _items = []; _loading = false; });
+        setState(() { _error = context.tr('stt.notFound'); _items = []; _loading = false; });
         return;
       }
       final results = await Future.wait([
@@ -73,12 +73,12 @@ class _StatusPageState extends State<StatusPage> {
       context: context,
       builder: (_) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: AppRadius.rLg),
-        title: const Text('Notifikasi'),
+        title: Text(context.tr('stt.notifTitle')),
         content: SizedBox(
           width: 360,
           height: 300,
           child: _notifs.isEmpty
-              ? const EmptyState(title: 'Belum ada notifikasi', icon: Icons.notifications_none)
+              ? EmptyState(title: context.tr('common.noNotifications'), icon: Icons.notifications_none)
               : ListView.builder(
                   itemCount: _notifs.length,
                   itemBuilder: (_, i) {
@@ -96,7 +96,7 @@ class _StatusPageState extends State<StatusPage> {
                   },
                 ),
         ),
-        actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Tutup'))],
+        actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text(context.tr('util.close')))],
       ),
     );
   }
@@ -123,7 +123,7 @@ class _StatusPageState extends State<StatusPage> {
                   children: [
                     IconButton.filledTonal(
                       onPressed: _showNotifications,
-                      tooltip: 'Notifikasi',
+                      tooltip: context.tr('util.notifications'),
                       icon: const Icon(Icons.notifications_outlined),
                     ),
                     if (unread > 0)
@@ -141,7 +141,7 @@ class _StatusPageState extends State<StatusPage> {
               IconButton.filledTonal(
                 onPressed: _search,
                 icon: const Icon(Icons.refresh_rounded),
-                tooltip: 'Muat ulang',
+                tooltip: context.tr('common.reload'),
               ),
             ],
           ),
@@ -161,12 +161,12 @@ class _StatusPageState extends State<StatusPage> {
                       controller: _nisCtrl,
                       textInputAction: TextInputAction.search,
                       onSubmitted: (_) => _search(),
-                      decoration: const InputDecoration(labelText: 'NIS', prefixIcon: Icon(Icons.badge_outlined)),
+                      decoration: InputDecoration(labelText: context.tr('det.nis'), prefixIcon: const Icon(Icons.badge_outlined)),
                     ),
                   ),
                   SizedBox(
                     height: 46,
-                    child: FilledButton.icon(onPressed: _search, icon: const Icon(Icons.search_rounded), label: const Text('Cari')),
+                    child: FilledButton.icon(onPressed: _search, icon: const Icon(Icons.search_rounded), label: Text(context.tr('util.search'))),
                   ),
                 ],
               ),
@@ -184,7 +184,7 @@ class _StatusPageState extends State<StatusPage> {
                 final sel = _filter == f;
                 final count = f == 'Semua' ? _items.length : _items.where((a) => a.status == f).length;
                 return ChoiceChip(
-                  label: Text('$f ($count)'),
+                  label: Text('${f == 'Semua' ? context.tr('stt.all') : context.l10n.statusLabel(f)} ($count)'),
                   selected: sel,
                   selectedColor: AppColors.primary.withValues(alpha: 0.15),
                   labelStyle: TextStyle(fontWeight: sel ? FontWeight.w700 : FontWeight.w500, color: sel ? AppColors.primary : null),
@@ -200,9 +200,9 @@ class _StatusPageState extends State<StatusPage> {
           else if (_error != null)
             SectionCard(child: EmptyState(title: _error!, icon: Icons.error_outline))
           else if (!_searched)
-            const SectionCard(child: EmptyState(title: 'Masukkan NIS untuk melihat aduan', icon: Icons.search))
+            SectionCard(child: EmptyState(title: context.tr('stt.enterNis'), icon: Icons.search))
           else if (_filtered.isEmpty)
-            const SectionCard(child: EmptyState(title: 'Belum ada aduan', subtitle: 'Aduan yang kamu buat akan muncul di sini', icon: Icons.inbox_outlined))
+            SectionCard(child: EmptyState(title: context.tr('stt.empty'), subtitle: context.tr('stt.emptySub'), icon: Icons.inbox_outlined))
           else
             Column(
               children: _filtered.map((a) => Padding(

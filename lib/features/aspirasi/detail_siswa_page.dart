@@ -121,12 +121,12 @@ class _DetailSiswaPageState extends State<DetailSiswaPage> {
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800, height: 1.3)),
                 const SizedBox(height: AppSpacing.lg),
                 Wrap(spacing: AppSpacing.xl, runSpacing: AppSpacing.sm, children: [
-                  _meta(context, Icons.category_outlined, 'Kategori', a.namaKategori ?? '-'),
-                  _meta(context, Icons.place_outlined, 'Lokasi', a.lokasi),
-                  _meta(context, Icons.calendar_today_outlined, 'Dibuat', _date(a.createdAt)),
-                  if (a.trackingCode != null) _meta(context, Icons.qr_code_rounded, 'Kode lacak', a.trackingCode!),
-                  if (a.slaDeadline != null) _meta(context, Icons.flag_outlined, 'Batas', _date(a.slaDeadline!)),
-                  if (a.solusiDiharapkan != null) _meta(context, Icons.lightbulb_outline, 'Solusi diharapkan', a.solusiDiharapkan!),
+                  _meta(context, Icons.category_outlined, context.tr('det.category'), a.namaKategori ?? '-'),
+                  _meta(context, Icons.place_outlined, context.tr('det.location'), a.lokasi),
+                  _meta(context, Icons.calendar_today_outlined, context.tr('util.date'), _date(a.createdAt)),
+                  if (a.trackingCode != null) _meta(context, Icons.qr_code_rounded, context.tr('common.trackingCode'), a.trackingCode!),
+                  if (a.slaDeadline != null) _meta(context, Icons.flag_outlined, context.tr('common.slaDue'), _date(a.slaDeadline!)),
+                  if (a.solusiDiharapkan != null) _meta(context, Icons.lightbulb_outline, context.tr('common.expectedSolution'), a.solusiDiharapkan!),
                 ]),
               ],
             ),
@@ -137,7 +137,7 @@ class _DetailSiswaPageState extends State<DetailSiswaPage> {
             builder: (context, c) {
               final twoCol = c.maxWidth >= 800;
               final progressCard = SectionCard(
-                title: 'Progres',
+                title: context.tr('util.progress'),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -179,7 +179,7 @@ class _DetailSiswaPageState extends State<DetailSiswaPage> {
 
           if (_bukti.isNotEmpty) ...[
             SectionCard(
-              title: 'Bukti Foto',
+              title: context.tr('common.evidence'),
               trailing: Text('${_bukti.length} foto', style: AppText.muted(context, base: Theme.of(context).textTheme.bodySmall)),
               child: EvidenceGallery(urls: _bukti.map((b) => b.url).toList()),
             ),
@@ -187,12 +187,12 @@ class _DetailSiswaPageState extends State<DetailSiswaPage> {
           ],
 
           SectionCard(
-            title: 'Percakapan',
+            title: context.tr('det.thread'),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (_fbs.isEmpty)
-                  const EmptyState(title: 'Belum ada feedback', subtitle: 'Admin akan memberikan tanggapan', icon: Icons.chat_bubble_outline)
+                  EmptyState(title: context.tr('adet.noFeedback'), subtitle: context.tr('det.adminWillReply'), icon: Icons.chat_bubble_outline)
                 else
                   ..._fbs.map((f) {
                     final isAdmin = f.pengirim == 'admin';
@@ -210,7 +210,7 @@ class _DetailSiswaPageState extends State<DetailSiswaPage> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(isAdmin ? 'Admin • ${_date(f.createdAt)}' : 'Kamu • ${_date(f.createdAt)}',
+                            Text('${isAdmin ? context.tr('det.byAdmin') : context.tr('det.byYou')} • ${_date(f.createdAt)}',
                                 style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: isAdmin ? AppColors.primary : AppColors.textMutedLight)),
                             const SizedBox(height: 4),
                             Text(f.isi, style: const TextStyle(height: 1.5)),
@@ -227,7 +227,7 @@ class _DetailSiswaPageState extends State<DetailSiswaPage> {
                         controller: _replyCtrl,
                         minLines: 1,
                         maxLines: 3,
-                        decoration: const InputDecoration(hintText: 'Tulis balasan…'),
+                        decoration: InputDecoration(hintText: context.tr('det.replyPlaceholder')),
                       ),
                     ),
                     const SizedBox(width: AppSpacing.sm),

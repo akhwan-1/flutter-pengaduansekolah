@@ -92,7 +92,7 @@ class _DetailAdminPageState extends State<DetailAdminPage> {
         _feedback.clear();
       }
       await _load();
-      if (mounted) Toast.show(context, 'Status tersimpan');
+      if (mounted) Toast.show(context, context.tr('adet.saved'));
     } catch (e) {
       if (mounted) Toast.show(context, friendlyError(e), error: true);
     } finally {
@@ -105,11 +105,11 @@ class _DetailAdminPageState extends State<DetailAdminPage> {
   @override
   Widget build(BuildContext context) {
     if (_loading) {
-      return const AppPage(
+        return AppPage(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            PageHeader(title: 'Detail Aduan'),
+            PageHeader(title: context.tr('adet.title')),
             SectionCard(child: LoadingSkeleton(lines: 6, height: 48)),
           ],
         ),
@@ -117,12 +117,12 @@ class _DetailAdminPageState extends State<DetailAdminPage> {
     }
     final a = _a;
     if (a == null) {
-      return const AppPage(
+      return AppPage(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            PageHeader(title: 'Detail Aduan'),
-            SectionCard(child: EmptyState(title: 'Data tidak ditemukan', icon: Icons.search_off)),
+            PageHeader(title: context.tr('adet.title')),
+            SectionCard(child: EmptyState(title: context.tr('common.notFound'), icon: Icons.search_off)),
           ],
         ),
       );
@@ -191,12 +191,12 @@ class _DetailAdminPageState extends State<DetailAdminPage> {
         children: [
           Text(a.keterangan, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800, height: 1.3)),
           const SizedBox(height: AppSpacing.xl),
-          InfoRow(label: 'Siswa', value: a.namaSiswa ?? a.nis),
-          InfoRow(label: 'Kategori', value: a.namaKategori ?? '-'),
-          InfoRow(label: 'Lokasi', value: a.lokasi),
-          InfoRow(label: 'Prioritas', value: a.prioritas),
-          InfoRow(label: 'Dibuat', value: _date(a.createdAt)),
-          if (a.solusiDiharapkan != null) InfoRow(label: 'Solusi diharapkan', value: a.solusiDiharapkan!),
+          InfoRow(label: context.tr('det.student'), value: a.namaSiswa ?? a.nis),
+          InfoRow(label: context.tr('det.category'), value: a.namaKategori ?? '-'),
+          InfoRow(label: context.tr('det.location'), value: a.lokasi),
+          InfoRow(label: context.tr('det.priority'), value: a.prioritas),
+          InfoRow(label: context.tr('util.date'), value: _date(a.createdAt)),
+          if (a.solusiDiharapkan != null) InfoRow(label: context.tr('common.expectedSolution'), value: a.solusiDiharapkan!),
         ],
       ),
     );
@@ -204,16 +204,16 @@ class _DetailAdminPageState extends State<DetailAdminPage> {
 
   Widget _buktiCard(BuildContext context) {
     return SectionCard(
-      title: 'Bukti Foto',
+      title: context.tr('common.evidence'),
       child: EvidenceGallery(urls: _bukti.map((b) => b.url).toList()),
     );
   }
 
   Widget _feedbackCard(BuildContext context) {
     return SectionCard(
-      title: 'Riwayat Feedback',
+      title: context.tr('adet.historyFeedback'),
       child: _fbs.isEmpty
-          ? const EmptyState(title: 'Belum ada feedback', icon: Icons.chat_bubble_outline)
+          ? EmptyState(title: context.tr('adet.noFeedback'), icon: Icons.chat_bubble_outline)
           : Column(
               children: _fbs.map((f) => Container(
                 width: double.infinity,
@@ -227,7 +227,7 @@ class _DetailAdminPageState extends State<DetailAdminPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Admin - ${_date(f.createdAt)}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.primary)),
+                    Text('${context.tr('det.byAdmin')} - ${_date(f.createdAt)}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.primary)),
                     const SizedBox(height: 6),
                     Text(f.isi, style: const TextStyle(height: 1.5)),
                   ],
@@ -239,7 +239,7 @@ class _DetailAdminPageState extends State<DetailAdminPage> {
 
   Widget _statusCard(BuildContext context) {
     return SectionCard(
-      title: 'Status & Progres',
+      title: context.tr('adet.statusProgress'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -269,7 +269,7 @@ class _DetailAdminPageState extends State<DetailAdminPage> {
           const SizedBox(height: AppSpacing.lg),
           Row(
             children: [
-              const Text('Progres', style: TextStyle(fontWeight: FontWeight.w600)),
+              Text(context.tr('util.progress'), style: TextStyle(fontWeight: FontWeight.w600)),
               const Spacer(),
               Text('$_progress%', style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.primary)),
             ],
@@ -286,9 +286,9 @@ class _DetailAdminPageState extends State<DetailAdminPage> {
           TextField(
             controller: _feedback,
             maxLines: 3,
-            decoration: const InputDecoration(
-              labelText: 'Feedback / solusi admin',
-              hintText: 'Tulis tanggapan untuk siswa (opsional)...',
+            decoration: InputDecoration(
+              labelText: context.tr('adet.feedbackSol'),
+              hintText: context.tr('adet.replyPlaceholder'),
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
@@ -299,7 +299,7 @@ class _DetailAdminPageState extends State<DetailAdminPage> {
               icon: _saving
                   ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                   : const Icon(Icons.save_rounded),
-              label: const Text('Simpan Perubahan'),
+              label: Text(context.tr('adet.saveChanges')),
             ),
           ),
         ],
@@ -309,13 +309,13 @@ class _DetailAdminPageState extends State<DetailAdminPage> {
 
   Widget _slaCard(BuildContext context) {
     return SectionCard(
-      title: 'Prioritas & SLA',
+      title: context.tr('adet.prioritySla'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           DropdownButtonFormField<String>(
             initialValue: _prioritas,
-            decoration: const InputDecoration(labelText: 'Prioritas'),
+            decoration: InputDecoration(labelText: context.tr('det.priority')),
             items: const ['rendah', 'normal', 'tinggi'].map((p) => DropdownMenuItem(value: p, child: Text(p))).toList(),
             onChanged: (v) => setState(() => _prioritas = v!),
           ),
@@ -324,7 +324,7 @@ class _DetailAdminPageState extends State<DetailAdminPage> {
             children: [
               Expanded(
                 child: Text(
-                  _slaDeadline == null ? 'SLA: belum diset' : 'SLA: ${_date(_slaDeadline!)}',
+                  _slaDeadline == null ? context.tr('adet.slaNotSet') : 'SLA: ${_date(_slaDeadline!)}',
                   style: AppText.muted(context),
                 ),
               ),
@@ -339,7 +339,7 @@ class _DetailAdminPageState extends State<DetailAdminPage> {
                   if (d != null) setState(() => _slaDeadline = d);
                 },
                 icon: const Icon(Icons.event_rounded, size: 18),
-                label: const Text('Set Tanggal'),
+                label: Text(context.tr('adet.setDate')),
               ),
             ],
           ),
@@ -351,13 +351,13 @@ class _DetailAdminPageState extends State<DetailAdminPage> {
                   await _aspRepo.setPrioritasSla(widget.id, _prioritas, _slaDeadline);
                   await _load();
                   if (!context.mounted) return;
-                  Toast.show(context, 'Prioritas/SLA tersimpan');
+                  Toast.show(context, context.tr('adet.prioritySlaSaved'));
                 } catch (e) {
                   if (!context.mounted) return;
                   Toast.show(context, friendlyError(e), error: true);
                 }
               },
-              child: const Text('Simpan Prioritas/SLA'),
+              child: Text(context.tr('adet.savePriority')),
             ),
           ),
         ],
@@ -367,13 +367,13 @@ class _DetailAdminPageState extends State<DetailAdminPage> {
 
   Widget _assignCard(BuildContext context) {
     return SectionCard(
-      title: 'Penugasan',
+      title: context.tr('adet.assign'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           DropdownButtonFormField<String>(
             initialValue: _selectedTeknisi,
-            decoration: const InputDecoration(labelText: 'Teknisi / Admin'),
+            decoration: InputDecoration(labelText: context.tr('adet.assign')),
              items: _teknisi
                  .map((t) => DropdownMenuItem(value: t['id'] as String, child: Text('${(t['nama'] as String?)?.trim().isNotEmpty == true ? t['nama'] : (t['nis'] ?? 'Admin')} (${t['role']})')))
                 .toList(),
@@ -390,14 +390,14 @@ class _DetailAdminPageState extends State<DetailAdminPage> {
                         await _aspRepo.assign(widget.id, _selectedTeknisi!, null);
                         await _load();
                         if (!context.mounted) return;
-                        Toast.show(context, 'Aduan ditugaskan');
+                        Toast.show(context, context.tr('adet.assigned'));
                       } catch (e) {
                         if (!context.mounted) return;
                         Toast.show(context, friendlyError(e), error: true);
                       }
                     },
               icon: const Icon(Icons.person_add_alt_1_rounded),
-              label: const Text('Assign'),
+              label: Text(context.tr('adet.assign')),
             ),
           ),
         ],
@@ -407,7 +407,7 @@ class _DetailAdminPageState extends State<DetailAdminPage> {
 
   Widget _auditCard(BuildContext context) {
     return SectionCard(
-      title: 'Riwayat Perubahan',
+      title: context.tr('adet.historyChanges'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -424,7 +424,7 @@ class _DetailAdminPageState extends State<DetailAdminPage> {
                 ),
                 Expanded(
                   child: Text(
-                    '${log.action} oleh ${log.actor != null ? 'Admin' : 'Sistem'}  -  ${log.createdAt.toLocal()}',
+                    '${log.action} oleh ${log.actor != null ? context.tr('det.byAdmin') : context.tr('common.system')}  -  ${log.createdAt.toLocal()}',
                     style: AppText.muted(context, base: Theme.of(context).textTheme.bodySmall),
                   ),
                 ),

@@ -63,14 +63,14 @@ class _AdminDashboardState extends State<AdminDashboard> {
             title: context.tr('dash.title'),
             subtitle: context.tr('dash.subtitle'),
             actions: [
-              IconButton.filledTonal(onPressed: _load, icon: const Icon(Icons.refresh_rounded), tooltip: 'Muat ulang'),
+              IconButton.filledTonal(onPressed: _load, icon: const Icon(Icons.refresh_rounded), tooltip: context.tr('common.reload')),
               IconButton.filledTonal(
                 onPressed: () async {
                   await auth.signOut();
                   if (context.mounted) context.go('/login');
                 },
                 icon: const Icon(Icons.logout_rounded),
-                tooltip: 'Logout',
+                tooltip: context.tr('util.logout'),
               ),
             ],
           ),
@@ -79,12 +79,12 @@ class _AdminDashboardState extends State<AdminDashboard> {
           ResponsiveGrid(
             minTileWidth: 200,
             children: [
-              StatCard(label: 'Total Aduan', value: '$total', icon: Icons.inbox_outlined, color: AppColors.primary),
-              StatCard(label: 'Menunggu', value: '$menunggu', icon: Icons.schedule_rounded, color: muted, hint: menunggu > 0 ? 'Perlu ditinjau' : null),
-              StatCard(label: 'Diproses', value: '$proses', icon: Icons.engineering_outlined, color: AppColors.warning),
-              StatCard(label: 'Selesai', value: '$selesai', icon: Icons.check_circle_outline, color: AppColors.success),
-              StatCard(label: 'Overdue (SLA)', value: '$overdue', icon: Icons.warning_amber_rounded, color: overdue > 0 ? AppColors.danger : AppColors.success, hint: overdue > 0 ? 'Lewat batas' : 'Aman'),
-              StatCard(label: 'Rata-rata Respon', value: '${avgHours.toStringAsFixed(1)} j', icon: Icons.timer_outlined, color: AppColors.accent),
+              StatCard(label: context.tr('dash.total'), value: '$total', icon: Icons.inbox_outlined, color: AppColors.primary),
+              StatCard(label: context.tr('dash.pending'), value: '$menunggu', icon: Icons.schedule_rounded, color: muted, hint: menunggu > 0 ? context.tr('dash.needReview') : null),
+              StatCard(label: context.tr('dash.progress'), value: '$proses', icon: Icons.engineering_outlined, color: AppColors.warning),
+              StatCard(label: context.tr('dash.resolved'), value: '$selesai', icon: Icons.check_circle_outline, color: AppColors.success),
+              StatCard(label: context.tr('common.overdueSla'), value: '$overdue', icon: Icons.warning_amber_rounded, color: overdue > 0 ? AppColors.danger : AppColors.success, hint: overdue > 0 ? context.tr('common.overdue') : context.tr('common.onTrack')),
+              StatCard(label: context.tr('dash.avgResponse'), value: '${avgHours.toStringAsFixed(1)} j', icon: Icons.timer_outlined, color: AppColors.accent),
             ],
           ),
           const SizedBox(height: AppSpacing.xl),
@@ -115,15 +115,15 @@ class _AdminDashboardState extends State<AdminDashboard> {
           const SizedBox(height: AppSpacing.xl),
 
           // Quick actions
-          Text('Aksi Cepat', style: AppText.sectionTitle(context)),
+          Text(context.tr('dash.quick'), style: AppText.sectionTitle(context)),
           const SizedBox(height: AppSpacing.lg),
           ResponsiveGrid(
             minTileWidth: 210,
             children: [
-              _quickAction(context, Icons.inbox_outlined, 'Kelola Aduan', '/admin/complaints'),
-              _quickAction(context, Icons.people_outline, 'Pengguna', '/admin/users'),
-              _quickAction(context, Icons.category_outlined, 'Kategori', '/admin/kategori'),
-              _quickAction(context, Icons.settings_outlined, 'Pengaturan', '/admin/settings'),
+              _quickAction(context, Icons.inbox_outlined, context.tr('dash.manage'), '/admin/complaints'),
+              _quickAction(context, Icons.people_outline, context.tr('usr.title'), '/admin/users'),
+              _quickAction(context, Icons.category_outlined, context.tr('nav.categories'), '/admin/kategori'),
+              _quickAction(context, Icons.settings_outlined, context.tr('set.title'), '/admin/settings'),
             ],
           ),
           const SizedBox(height: AppSpacing.xxl),
@@ -135,9 +135,9 @@ class _AdminDashboardState extends State<AdminDashboard> {
   Widget _chartCard(BuildContext context, int menunggu, int proses, int selesai, Color muted) {
     final total = menunggu + proses + selesai;
     return SectionCard(
-      title: 'Distribusi Status',
+      title: context.tr('dash.dist'),
       child: total == 0
-          ? const EmptyState(title: 'Belum ada data', icon: Icons.pie_chart_outline)
+          ? EmptyState(title: context.tr('common.noData'), icon: Icons.pie_chart_outline)
           : SizedBox(
               height: 200,
               child: Row(
@@ -163,9 +163,9 @@ class _AdminDashboardState extends State<AdminDashboard> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _legend(muted, 'Menunggu', menunggu),
-                      _legend(AppColors.warning, 'Proses', proses),
-                      _legend(AppColors.success, 'Selesai', selesai),
+                      _legend(muted, context.tr('dash.pending'), menunggu),
+                      _legend(AppColors.warning, context.tr('dash.progress'), proses),
+                      _legend(AppColors.success, context.tr('dash.resolved'), selesai),
                     ],
                   ),
                 ],
@@ -189,13 +189,13 @@ class _AdminDashboardState extends State<AdminDashboard> {
   Widget _trendCard(BuildContext context) {
     if (_daily.isEmpty) {
       return SectionCard(
-        title: 'Tren 7 Hari',
-        child: const EmptyState(title: 'Belum ada data', icon: Icons.bar_chart_rounded),
+        title: context.tr('dash.trend'),
+        child: EmptyState(title: context.tr('common.noData'), icon: Icons.bar_chart_rounded),
       );
     }
     final maxY = _daily.map((e) => (e['count'] as num?)?.toDouble() ?? 0).fold<double>(0, (a, b) => a > b ? a : b);
     return SectionCard(
-      title: 'Tren 7 Hari',
+      title: context.tr('dash.trend'),
       child: SizedBox(
         height: 180,
         child: BarChart(
@@ -237,12 +237,12 @@ class _AdminDashboardState extends State<AdminDashboard> {
   Widget _recentCard(BuildContext context) {
     final recent = _items.take(5).toList();
     return SectionCard(
-      title: 'Aduan Terbaru',
-      trailing: TextButton(onPressed: () => context.go('/admin/complaints'), child: const Text('Lihat semua →')),
+      title: context.tr('dash.recent'),
+      trailing: TextButton(onPressed: () => context.go('/admin/complaints'), child: Text(context.tr('common.viewAll'))),
       child: _loading
           ? const LoadingSkeleton(lines: 4, height: 44)
           : recent.isEmpty
-              ? const EmptyState(title: 'Belum ada aduan', icon: Icons.inbox_outlined)
+              ? EmptyState(title: context.tr('dash.noComplaints'), icon: Icons.inbox_outlined)
               : Column(
                   children: recent.map((a) => InkWell(
                     onTap: () => context.push('/admin/complaints/${a.id}').then((_) => _load()),

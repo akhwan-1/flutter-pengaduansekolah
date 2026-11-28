@@ -51,7 +51,7 @@ class _TrackingPageState extends State<TrackingPage> {
       if (!mounted) return;
       if (res['found'] != true) {
         setState(() {
-          _error = 'Kode tidak ditemukan';
+          _error = context.l10n('stt.notFound');
           _loading = false;
         });
       } else {
@@ -131,7 +131,7 @@ class _TrackingPageState extends State<TrackingPage> {
                     Row(
                       children: [
                         Expanded(
-                          child: Text('Kode ${_data!['tracking_code'] ?? '-'}  •  ${_data!['kategori'] ?? '-'}',
+                          child: Text('${l('common.trackingCode')}: ${_data!['tracking_code'] ?? '-'}  •  ${_data!['kategori'] ?? '-'}',
                               style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
                         ),
                         StatusBadge(status: _data!['status'] as String),

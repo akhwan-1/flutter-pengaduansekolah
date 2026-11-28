@@ -218,16 +218,16 @@ class _Hero extends StatelessWidget {
             color: AppColors.primary.withValues(alpha: 0.12),
             borderRadius: AppRadius.rPill,
           ),
-          child: const Row(mainAxisSize: MainAxisSize.min, children: [
+           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(Icons.bolt_rounded, size: 14, color: AppColors.primary),
             SizedBox(width: 6),
-            Text('Platform Digital Sekolah',
+            Text(context.tr('landing.platform'),
                 style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700, fontSize: 12)),
           ]),
         ),
         const SizedBox(height: 20),
         Text(
-          'Sampaikan Aduan,\nPantau Perbaikan\nSecara Real-time',
+          context.tr('land.heroTitle'),
           style: Theme.of(context).textTheme.displaySmall?.copyWith(
                 fontWeight: FontWeight.w800,
                 height: 1.12,
@@ -236,7 +236,7 @@ class _Hero extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         Text(
-          'Laporkan kerusakan sarana sekolah dalam hitungan detik. Admin menindaklanjuti dengan transparan, terukur, dan terdokumentasi.',
+          context.tr('land.heroSub'),
           style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                 color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.65),
                 height: 1.6,
@@ -250,17 +250,17 @@ class _Hero extends StatelessWidget {
             FilledButton.icon(
               onPressed: () => context.push('/register'),
               icon: const Icon(Icons.add_circle_outline),
-              label: const Text('Buat Aduan'),
+              label: Text(context.tr('landing.createComplaint')),
             ),
             OutlinedButton.icon(
               onPressed: () => context.go('/lacak'),
               icon: const Icon(Icons.qr_code_rounded),
-              label: const Text('Lacak Aduan'),
+              label: Text(context.tr('landing.trackComplaint')),
             ),
             OutlinedButton.icon(
               onPressed: () => context.push('/login'),
               icon: const Icon(Icons.login_rounded),
-              label: const Text('Masuk'),
+              label: Text(context.tr('auth.login')),
             ),
           ],
         ),
@@ -268,11 +268,11 @@ class _Hero extends StatelessWidget {
         Wrap(
           spacing: 8,
           runSpacing: 8,
-          children: const [
-            _TrustPill(Icons.verified_user_outlined, 'Gratis untuk siswa'),
-            _TrustPill(Icons.bolt_rounded, 'Respon real-time'),
-            _TrustPill(Icons.history_rounded, 'Riwayat audit'),
-            _TrustPill(Icons.photo_camera_outlined, 'Bukti foto'),
+           children: [
+             _TrustPill(Icons.verified_user_outlined, context.tr('land.free')),
+             _TrustPill(Icons.bolt_rounded, context.tr('land.realtime')),
+             _TrustPill(Icons.history_rounded, context.tr('land.audit')),
+             _TrustPill(Icons.photo_camera_outlined, context.tr('landing.evidence')),
           ],
         ),
       ],
@@ -372,10 +372,10 @@ class _AppPreview extends StatelessWidget {
                 Row(
                   children: [
                     Expanded(
-                      child: Text('Aduan Terbaru',
+                      child: Text(context.tr('dash.recent'),
                           style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
                     ),
-                    Text('Hari ini', style: AppText.caption(context)),
+                    Text(context.tr('landing.today'), style: AppText.caption(context)),
                   ],
                 ),
                 const SizedBox(height: AppSpacing.lg),
@@ -387,7 +387,7 @@ class _AppPreview extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        Expanded(child: Text('Rata-rata respon', style: AppText.caption(context))),
+                        Expanded(child: Text(context.tr('land.rataRespon'), style: AppText.caption(context))),
                         Text('3,2 jam',
                             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                                   fontWeight: FontWeight.w700,
@@ -518,12 +518,12 @@ class _Features extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final items = [
-      (Icons.flash_on_rounded, 'Aduan Cepat', 'Form sederhana dengan verifikasi NIS otomatis, kirim dalam hitungan detik.'),
-      (Icons.timeline_rounded, 'Tracking Real-time', 'Lihat progres dari Menunggu hingga Selesai lewat timeline visual.'),
-      (Icons.chat_bubble_outline_rounded, 'Feedback Admin', 'Tanggapan dan solusi langsung dari admin pada setiap aduan.'),
-      (Icons.photo_library_outlined, 'Bukti Foto', 'Upload beberapa foto kerusakan sebagai bukti pendukung.'),
-      (Icons.shield_rounded, 'Aman & Transparan', 'Data terenkripsi, setiap perubahan tercatat di riwayat audit.'),
-      (Icons.devices_rounded, 'Semua Perangkat', 'Nyaman di desktop, tablet, maupun ponsel — otomatis menyesuaikan.'),
+      (Icons.flash_on_rounded, context.tr('land.fast'), context.tr('land.fastDesc')),
+      (Icons.timeline_rounded, context.tr('land.trackProgres'), context.tr('land.trackProgresDesc')),
+      (Icons.chat_bubble_outline_rounded, context.tr('land.feedbackAdmin'), context.tr('land.feedbackAdminDesc')),
+      (Icons.photo_library_outlined, context.tr('land.evidence'), context.tr('land.evidenceDesc')),
+      (Icons.shield_rounded, context.tr('land.secure'), context.tr('land.auditDesc')),
+      (Icons.devices_rounded, context.tr('land.allDevices'), context.tr('land.allDevicesDesc')),
     ];
 
     return Container(
@@ -537,8 +537,8 @@ class _Features extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _SectionHeader(
-                title: 'Kenapa Platform Ini?',
-                subtitle: 'Semua yang dibutuhkan untuk mengelola aduan sarana sekolah.',
+                title: context.tr('land.why'),
+                subtitle: context.tr('landing.whySub'),
               ),
               const SizedBox(height: 32),
               LayoutBuilder(
@@ -631,9 +631,9 @@ class _HowItWorks extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final steps = [
-      ('1', 'Buat Aduan', 'Isi form, pilih kategori dan lokasi kerusakan.'),
-      ('2', 'Admin Menindak', 'Aduan diverifikasi, diprioritaskan, dan ditugaskan.'),
-      ('3', 'Pantau Progres', 'Ikuti timeline hingga aduan dinyatakan selesai.'),
+      ('1', context.tr('landing.createComplaint'), context.tr('land.step1')),
+      ('2', context.tr('landing.adminAct'), context.tr('land.step2')),
+      ('3', context.tr('landing.trackProgres'), context.tr('land.step3')),
     ];
     final wide = isDesktop && MediaQuery.of(context).size.width >= AppBreakpoint.desktop;
 
@@ -647,10 +647,10 @@ class _HowItWorks extends StatelessWidget {
           child: Column(
             key: sectionKey,
             children: [
-              const _SectionHeader(
-                title: 'Cara Kerja',
-                subtitle: 'Tiga langkah sederhana dari laporan sampai tuntas.',
-              ),
+               _SectionHeader(
+                 title: context.tr('land.howWork'),
+                 subtitle: context.tr('landing.howSub'),
+               ),
               const SizedBox(height: 36),
               if (wide)
                 Row(
@@ -751,9 +751,9 @@ class _StatsState extends State<_Stats> {
             runSpacing: 32,
             alignment: WrapAlignment.spaceAround,
             children: [
-              _stat(context, '$total+', 'Aduan Diproses'),
-              _stat(context, '< $avg Jam', 'Rata-rata Respon'),
-              _stat(context, '$rate%', 'Tingkat Penyelesaian'),
+_stat(context, '$total+', context.tr('landing.processed')),
+_stat(context, '< $avg Jam', context.tr('land.rataRespon')),
+_stat(context, '$rate%', context.tr('landing.resolutionRate')),
             ],
           ),
         ),
@@ -806,7 +806,7 @@ class _Cta extends StatelessWidget {
                   child: const Icon(Icons.campaign_rounded, color: Colors.white, size: 32),
                 ),
                 const SizedBox(height: 20),
-                Text('Siap Melaporkan Kerusakan?',
+                Text(context.tr('landing.ready'),
                     textAlign: TextAlign.center,
                     style: Theme.of(context)
                         .textTheme
@@ -814,7 +814,7 @@ class _Cta extends StatelessWidget {
                         ?.copyWith(fontWeight: FontWeight.w800, color: Colors.white)),
                 const SizedBox(height: 10),
                 Text(
-                  'Buat akun siswa, ajukan aduan, dan pantau progresnya secara transparan.',
+                  context.tr('land.needAccount'),
                   textAlign: TextAlign.center,
                   style: TextStyle(color: Colors.white.withValues(alpha: 0.85), height: 1.6),
                 ),
@@ -826,7 +826,7 @@ class _Cta extends StatelessWidget {
                     foregroundColor: AppColors.primaryDark,
                   ),
                   icon: const Icon(Icons.arrow_forward_rounded),
-                  label: const Text('Mulai Sekarang'),
+                   label: Text(context.tr('land.startNow')),
                 ),
               ],
             ),
@@ -896,32 +896,32 @@ class _Footer extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const AppLogo(
-                          markSize: 32,
-                          tone: LogoTone.white,
-                          label: 'Pengaduan Sekolah',
-                          textColor: Colors.white,
+                         AppLogo(
+                           markSize: 32,
+                           tone: LogoTone.white,
+                           label: context.tr('set.appName'),
+                           textColor: Colors.white,
                         ),
                         const SizedBox(height: 12),
                         Text(
-                          'Platform resmi pelaporan kerusakan sarana dan prasarana sekolah. Cepat, terdokumentasi, dan transparan.',
+                          context.tr('land.sponsor'),
                           style: TextStyle(color: Colors.white54, fontSize: 13, height: 1.7),
                         ),
                       ],
                     ),
                   ),
-                  col('Produk', [
-                    ('Fitur', onFitur),
-                    ('Cara Kerja', onCara),
-                    ('Buat Aduan', () => context.push('/register')),
+                  col(context.tr('landing.product'), [
+                    (context.tr('landing.navFeatures'), onFitur),
+                    (context.tr('land.howWork'), onCara),
+                    (context.tr('landing.createComplaint'), () => context.push('/register')),
                   ]),
-                  col('Akun', [
-                    ('Masuk', () => context.push('/login')),
-                    ('Daftar Siswa', () => context.push('/register')),
+                  col(context.tr('landing.account'), [
+                    (context.tr('auth.login'), () => context.push('/login')),
+                    (context.tr('landing.register'), () => context.push('/register')),
                   ]),
-                  col('Keamanan', [
-                    ('Aman & Transparan', onFitur),
-                    ('Riwayat Audit', onFitur),
+                  col(context.tr('landing.security'), [
+                    (context.tr('land.secure'), onFitur),
+                    (context.tr('land.audit'), onFitur),
                   ]),
                 ],
               ),
@@ -935,7 +935,7 @@ class _Footer extends StatelessWidget {
                 children: [
                   const Text('© 2026 Sekolah • Seluruh hak cipta dilindungi',
                       style: TextStyle(color: Colors.white54, fontSize: 12)),
-                  Text('Dibuat dengan Flutter & Supabase',
+                  Text(context.tr('land.footerTag'),
                       style: TextStyle(color: Colors.white38, fontSize: 12)),
                 ],
               ),

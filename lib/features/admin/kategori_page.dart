@@ -35,15 +35,15 @@ class _KategoriPageState extends State<KategoriPage> {
       context: context,
       builder: (_) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: AppRadius.rLg),
-        title: Text(k == null ? 'Tambah Kategori' : 'Edit Kategori'),
+        title: Text(k == null ? context.tr('kat.addTitle') : context.tr('kat.editTitle')),
         content: TextField(
           controller: ctrl,
           autofocus: true,
-          decoration: const InputDecoration(labelText: 'Nama kategori', hintText: 'cth. Elektronik, Meubelair'),
+          decoration: InputDecoration(labelText: context.tr('kat.nameHint'), hintText: context.tr('kat.hint')),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Batal')),
-          FilledButton(onPressed: () => Navigator.pop(context, ctrl.text.trim()), child: const Text('Simpan')),
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(context.tr('util.cancel'))),
+          FilledButton(onPressed: () => Navigator.pop(context, ctrl.text.trim()), child: Text(context.tr('util.save'))),
         ],
       ),
     );
@@ -54,7 +54,7 @@ class _KategoriPageState extends State<KategoriPage> {
       await _repo.update(k.id, res);
     }
     await _load();
-    if (mounted) Toast.show(context, k == null ? 'Kategori ditambahkan' : 'Kategori diperbarui');
+      if (mounted) Toast.show(context, k == null ? context.tr('kat.added') : context.tr('kat.updated'));
   }
 
   Future<void> _delete(Kategori k) async {
@@ -63,14 +63,14 @@ class _KategoriPageState extends State<KategoriPage> {
       builder: (_) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: AppRadius.rLg),
         icon: const Icon(Icons.delete_outline, color: AppColors.danger),
-        title: const Text('Hapus kategori?'),
-        content: Text('Kategori "${k.ket}" akan dihapus permanen.'),
+        title: Text(context.tr('kat.deleteTitle')),
+        content: Text(context.tr('kat.deleteMsg').replaceAll('%s', k.ket)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Batal')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(context.tr('util.cancel'))),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Hapus'),
+            child: Text(context.tr('util.delete')),
           ),
         ],
       ),
@@ -78,7 +78,7 @@ class _KategoriPageState extends State<KategoriPage> {
     if (ok != true) return;
     await _repo.delete(k.id);
     await _load();
-    if (mounted) Toast.show(context, 'Kategori dihapus');
+    if (mounted) Toast.show(context, context.tr('kat.deleted'));
   }
 
   @override
@@ -95,17 +95,17 @@ class _KategoriPageState extends State<KategoriPage> {
               FilledButton.icon(
                 onPressed: () => _addOrEdit(),
                 icon: const Icon(Icons.add_rounded),
-                label: const Text('Tambah'),
+                label: Text(context.tr('kat.add')),
               ),
             ],
           ),
           if (_loading)
             const SectionCard(child: LoadingSkeleton(lines: 5, height: 48))
           else if (_items.isEmpty)
-            const SectionCard(
+            SectionCard(
               child: EmptyState(
-                title: 'Belum ada kategori',
-                subtitle: 'Tambahkan kategori aduan pertama',
+                title: context.tr('kat.empty'),
+                subtitle: context.tr('kat.emptyFirst'),
                 icon: Icons.category_outlined,
               ),
             )
@@ -153,19 +153,19 @@ class _KategoriPageState extends State<KategoriPage> {
               children: [
                 Text(k.ket, style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
                 const SizedBox(height: 2),
-                Text('ID: ${k.id}', style: AppText.muted(context, base: Theme.of(context).textTheme.bodySmall)),
+                Text(k.ket, style: AppText.muted(context, base: Theme.of(context).textTheme.bodySmall)),
               ],
             ),
           ),
           IconButton(
             onPressed: () => _addOrEdit(k: k),
             icon: const Icon(Icons.edit_outlined, size: 20),
-            tooltip: 'Edit',
+            tooltip: context.tr('kat.edit'),
           ),
           IconButton(
             onPressed: () => _delete(k),
             icon: const Icon(Icons.delete_outline, size: 20, color: AppColors.danger),
-            tooltip: 'Hapus',
+            tooltip: context.tr('kat.delete'),
           ),
         ],
       ),

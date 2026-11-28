@@ -46,7 +46,7 @@ class _UsersPageState extends State<UsersPage> {
     try {
       await _repo.approveSiswa(uid);
       await _load();
-      if (mounted) Toast.show(context, 'Akun disetujui');
+      if (mounted) Toast.show(context, context.tr('usr.approved'));
     } catch (e) {
       if (mounted) Toast.show(context, friendlyError(e), error: true);
     }
@@ -56,7 +56,7 @@ class _UsersPageState extends State<UsersPage> {
     try {
       await _repo.rejectSiswa(uid);
       await _load();
-      if (mounted) Toast.show(context, 'Akun ditolak');
+      if (mounted) Toast.show(context, context.tr('usr.rejected'));
     } catch (e) {
       if (mounted) Toast.show(context, friendlyError(e), error: true);
     }
@@ -82,17 +82,17 @@ class _UsersPageState extends State<UsersPage> {
             title: context.tr('usr.title'),
             subtitle: context.tr('usr.subtitle'),
             actions: [
-              IconButton.filledTonal(onPressed: _load, icon: const Icon(Icons.refresh_rounded), tooltip: 'Muat ulang'),
+              IconButton.filledTonal(onPressed: _load, icon: const Icon(Icons.refresh_rounded), tooltip: context.tr('common.reload')),
             ],
           ),
           SectionCard(
             padding: const EdgeInsets.all(AppSpacing.lg),
             child: TextField(
               onChanged: (v) => setState(() => _query = v.trim()),
-              decoration: const InputDecoration(
-                labelText: 'Cari NIS atau role',
-                prefixIcon: Icon(Icons.search_rounded),
-              ),
+               decoration: InputDecoration(
+                 labelText: context.tr('usr.searchHint'),
+                 prefixIcon: const Icon(Icons.search_rounded),
+               ),
             ),
           ),
           const SizedBox(height: AppSpacing.xl),
@@ -100,14 +100,14 @@ class _UsersPageState extends State<UsersPage> {
           if (_loading)
             const SectionCard(child: LoadingSkeleton(lines: 6, height: 56))
           else if (_users.isEmpty)
-            const SectionCard(child: EmptyState(title: 'Belum ada pengguna', icon: Icons.people_outline))
+            SectionCard(child: EmptyState(title: context.tr('usr.empty'), icon: Icons.people_outline))
           else ...[
             if (_pending.isNotEmpty) ...[
               Row(children: [
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                   decoration: BoxDecoration(color: AppColors.warning.withValues(alpha: 0.12), borderRadius: AppRadius.rPill),
-                  child: Text('Menunggu Approval (${_pending.length})',
+                  child: Text('${context.tr('usr.pending')} (${_pending.length})',
                       style: const TextStyle(color: AppColors.warning, fontWeight: FontWeight.w700, fontSize: 13)),
                 ),
               ]),
@@ -119,11 +119,11 @@ class _UsersPageState extends State<UsersPage> {
               const SizedBox(height: AppSpacing.lg),
             ],
             Row(children: [
-              Text('Semua Pengguna (${_others.length})', style: AppText.sectionTitle(context)),
+              Text('${context.tr('usr.all')} (${_others.length})', style: AppText.sectionTitle(context)),
             ]),
             const SizedBox(height: AppSpacing.md),
             if (_others.isEmpty)
-              const SectionCard(child: EmptyState(title: 'Tidak ada pengguna', icon: Icons.search_off))
+              SectionCard(child: EmptyState(title: context.tr('usr.emptyOther'), icon: Icons.search_off))
             else
               SectionCard(
                 padding: EdgeInsets.zero,
@@ -141,21 +141,21 @@ class _UsersPageState extends State<UsersPage> {
     );
   }
 
-  Widget _statusChip(String status) {
+  Widget _statusChip(BuildContext context, String status) {
     Color color;
     String label;
     switch (status) {
       case 'active':
         color = AppColors.success;
-        label = 'Aktif';
+        label = context.tr('usr.active');
         break;
       case 'pending':
         color = AppColors.warning;
-        label = 'Pending';
+        label = context.tr('usr.pendingStatus');
         break;
       default:
         color = AppColors.danger;
-        label = 'Nonaktif';
+        label = context.tr('usr.disabled');
     }
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -201,7 +201,7 @@ class _UsersPageState extends State<UsersPage> {
               children: [
                 Text(_displayName(u), style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
                 const SizedBox(height: 2),
-                Text('Role: ${u['role']}', style: AppText.muted(context, base: Theme.of(context).textTheme.bodySmall)),
+                Text('${context.tr('usr.roleLabel')}: ${u['role']}', style: AppText.muted(context, base: Theme.of(context).textTheme.bodySmall)),
               ],
             ),
           ),
@@ -209,14 +209,14 @@ class _UsersPageState extends State<UsersPage> {
             FilledButton.icon(
               onPressed: () => _approve(u['id'] as String),
               icon: const Icon(Icons.check_rounded, size: 18),
-              label: const Text('Setujui'),
+              label: Text(context.tr('usr.approve')),
               style: FilledButton.styleFrom(backgroundColor: AppColors.success),
             ),
             const SizedBox(width: 8),
             OutlinedButton.icon(
               onPressed: () => _reject(u['id'] as String),
               icon: const Icon(Icons.close_rounded, size: 18),
-              label: const Text('Tolak'),
+              label: Text(context.tr('usr.reject')),
               style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger, side: BorderSide(color: AppColors.danger.withValues(alpha: 0.4))),
             ),
           ]),
@@ -251,11 +251,11 @@ class _UsersPageState extends State<UsersPage> {
               children: [
                 Text(_displayName(u), style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
                 const SizedBox(height: 2),
-                Text('Role: $role', style: AppText.muted(context, base: Theme.of(context).textTheme.bodySmall)),
+                Text('${context.tr('usr.roleLabel')}: $role', style: AppText.muted(context, base: Theme.of(context).textTheme.bodySmall)),
               ],
             ),
           ),
-          _statusChip(status),
+          _statusChip(context, status),
         ],
       ),
     );

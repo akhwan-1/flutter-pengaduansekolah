@@ -72,7 +72,7 @@ class _ComplaintsPageState extends State<ComplaintsPage> {
               IconButton.filledTonal(
                 onPressed: _load,
                 icon: const Icon(Icons.refresh_rounded),
-                tooltip: 'Muat ulang',
+                tooltip: context.tr('common.reload'),
               ),
             ],
           ),
@@ -90,16 +90,16 @@ class _ComplaintsPageState extends State<ComplaintsPage> {
                   child: TextField(
                     controller: _nisCtrl,
                     onSubmitted: (_) => setState(() => _filterNis = _nisCtrl.text.trim()),
-                    decoration: const InputDecoration(labelText: 'NIS', prefixIcon: Icon(Icons.badge_outlined, size: 20)),
+                    decoration: InputDecoration(labelText: context.tr('auth.nis'), prefixIcon: const Icon(Icons.badge_outlined, size: 20)),
                   ),
                 ),
                 SizedBox(
                   height: 46,
                   child: DropdownButtonFormField<int?>(
                     initialValue: _filterKat,
-                    decoration: const InputDecoration(labelText: 'Kategori', isDense: true),
+                    decoration: InputDecoration(labelText: context.tr('util.category'), isDense: true),
                     items: [
-                      const DropdownMenuItem<int?>(value: null, child: Text('Semua')),
+                      DropdownMenuItem<int?>(value: null, child: Text(context.tr('stt.all'))),
                       ..._kats.map((k) => DropdownMenuItem<int?>(value: k.id, child: Text(k.ket))),
                     ],
                     onChanged: (v) => setState(() => _filterKat = v),
@@ -110,7 +110,7 @@ class _ComplaintsPageState extends State<ComplaintsPage> {
                   child: FilledButton.icon(
                     onPressed: _load,
                     icon: const Icon(Icons.filter_list_rounded, size: 20),
-                    label: const Text('Filter'),
+                    label: Text(context.tr('util.filter')),
                   ),
                 ),
                 if (_filterNis != null || _filterKat != null)
@@ -120,7 +120,7 @@ class _ComplaintsPageState extends State<ComplaintsPage> {
                       setState(() { _filterNis = null; _filterKat = null; });
                       _load();
                     },
-                    child: const Text('Reset'),
+                    child: Text(context.tr('cmp.reset')),
                   ),
               ],
             ),
@@ -135,7 +135,7 @@ class _ComplaintsPageState extends State<ComplaintsPage> {
               final sel = _statusFilter == f;
               final count = f == 'Semua' ? _items.length : _items.where((a) => a.status == f).length;
               return ChoiceChip(
-                label: Text('$f ($count)'),
+                label: Text('${f == 'Semua' ? context.tr('stt.all') : context.l10n.statusLabel(f)} ($count)'),
                 selected: sel,
                 selectedColor: AppColors.primary.withValues(alpha: 0.15),
                 labelStyle: TextStyle(fontWeight: sel ? FontWeight.w700 : FontWeight.w500, color: sel ? AppColors.primary : null),
@@ -148,7 +148,7 @@ class _ComplaintsPageState extends State<ComplaintsPage> {
           if (_loading)
             const SectionCard(child: LoadingSkeleton(lines: 8, height: 40))
           else if (_filtered.isEmpty)
-            const SectionCard(child: EmptyState(title: 'Tidak ada aduan', subtitle: 'Coba ubah filter', icon: Icons.search_off))
+            SectionCard(child: EmptyState(title: context.tr('cmp.empty'), subtitle: context.tr('cmp.emptySub'), icon: Icons.search_off))
           else if (isDesktop)
             _table(context)
           else
@@ -178,13 +178,13 @@ class _ComplaintsPageState extends State<ComplaintsPage> {
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                   child: Row(
                     children: [
-                      _head(context, 'ID', 1),
-                      _head(context, 'Siswa', 3),
-                      _head(context, 'Kategori', 2),
-                      _head(context, 'Lokasi', 3),
-                      _head(context, 'Status', 2),
-                      _head(context, 'Progres', 2),
-                      _head(context, 'Aksi', 2, alignEnd: true),
+                      _head(context, context.tr('util.id'), 1),
+                      _head(context, context.tr('util.student'), 3),
+                      _head(context, context.tr('util.category'), 2),
+                      _head(context, context.tr('util.location'), 3),
+                      _head(context, context.tr('util.status'), 2),
+                      _head(context, context.tr('util.progress'), 2),
+                      _head(context, context.tr('util.actions'), 2, alignEnd: true),
                     ],
                   ),
                 ),
@@ -226,7 +226,7 @@ class _ComplaintsPageState extends State<ComplaintsPage> {
                                 child: TextButton.icon(
                                   onPressed: () => _openDetail(a.id),
                                   icon: const Icon(Icons.open_in_new_rounded, size: 16),
-                                  label: const Text('Detail'),
+                                  label: Text(context.tr('util.details')),
                                 ),
                               ),
                             ),

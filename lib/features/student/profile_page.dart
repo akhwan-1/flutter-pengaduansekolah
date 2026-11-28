@@ -10,14 +10,14 @@ import '../auth/auth_provider.dart';
 class StudentProfilePage extends StatelessWidget {
   const StudentProfilePage({super.key});
 
-  String _statusLabel(String? s) {
+  String _statusLabel(BuildContext context, String? s) {
     switch (s) {
       case 'active':
-        return 'Aktif';
+        return context.tr('usr.active');
       case 'pending':
-        return 'Menunggu Approval';
+        return context.tr('usr.pendingApproval');
       case 'disabled':
-        return 'Dinonaktifkan';
+        return context.tr('usr.disabled');
       default:
         return s ?? '-';
     }
@@ -85,23 +85,23 @@ class StudentProfilePage extends StatelessWidget {
                     border: Border.all(color: statusColor.withValues(alpha: 0.35)),
                   ),
                   child: Text(
-                    _statusLabel(status),
+                    _statusLabel(context, status),
                     style: TextStyle(color: statusColor, fontWeight: FontWeight.w700, fontSize: 12),
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xl),
                 const Divider(),
                 const SizedBox(height: AppSpacing.lg),
-                InfoRow(label: 'NIS', value: nis),
-                InfoRow(label: 'Kelas', value: kelas),
-                const InfoRow(label: 'Role', value: 'Siswa'),
+                InfoRow(label: context.tr('det.nis'), value: nis),
+                InfoRow(label: context.tr('reg.kelas'), value: kelas),
+                InfoRow(label: context.tr('usr.roleLabel'), value: context.tr('det.student')),
                 const SizedBox(height: AppSpacing.xl),
                 SizedBox(
                   height: 48,
                   child: OutlinedButton.icon(
                     onPressed: () => _logout(context),
                     icon: const Icon(Icons.logout_rounded),
-                    label: const Text('Logout'),
+                    label: Text(context.tr('set.logout')),
                     style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger, side: BorderSide(color: AppColors.danger.withValues(alpha: 0.4))),
                   ),
                 ),
@@ -111,7 +111,7 @@ class StudentProfilePage extends StatelessWidget {
           const SizedBox(height: AppSpacing.xl),
           Center(
             child: Text(
-              'Pengaduan Sarana Sekolah • v1.0',
+              '${context.tr('set.appName')} • v1.0',
               style: AppText.muted(context, base: Theme.of(context).textTheme.bodySmall),
             ),
           ),
