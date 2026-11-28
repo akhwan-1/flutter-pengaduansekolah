@@ -44,9 +44,21 @@ class _LandingPageState extends State<LandingPage> {
           return false;
         },
         child: SingleChildScrollView(
-          child: Column(
-            children: [
-              _TopBar(
+      child: Column(
+        children: [
+          // Banner pembaruan (visible marker of new build)
+          Container(
+            width: double.infinity,
+            color: AppColors.primary,
+            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+            child: const Center(
+              child: Text(
+                'Baru: Lacak aduan tanpa login + notifikasi real-time + 2 bahasa (ID/EN)',
+                style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 12),
+              ),
+            ),
+          ),
+          _TopBar(
                 scrolled: _scrolled,
                 isDesktop: isDesktop,
                 onFitur: () => _jump(_featuresKey),
@@ -239,6 +251,11 @@ class _Hero extends StatelessWidget {
               onPressed: () => context.push('/register'),
               icon: const Icon(Icons.add_circle_outline),
               label: const Text('Buat Aduan'),
+            ),
+            OutlinedButton.icon(
+              onPressed: () => context.go('/lacak'),
+              icon: const Icon(Icons.qr_code_rounded),
+              label: const Text('Lacak Aduan'),
             ),
             OutlinedButton.icon(
               onPressed: () => context.push('/login'),
