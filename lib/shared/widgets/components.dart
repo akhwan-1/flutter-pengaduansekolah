@@ -80,7 +80,7 @@ class SectionCard extends StatelessWidget {
     required this.child,
     this.trailing,
     this.leading,
-    this.padding = const EdgeInsets.all(AppSpacing.xl),
+    this.padding = const EdgeInsets.all(AppSpacing.lg),
     this.clipBehavior = Clip.none,
   });
 
@@ -129,7 +129,7 @@ class StatCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(AppSpacing.xl),
+      padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
         color: Theme.of(context).cardTheme.color,
         borderRadius: AppRadius.rLg,
@@ -217,7 +217,7 @@ class HoverCard extends StatefulWidget {
     super.key,
     required this.child,
     this.onTap,
-    this.padding = const EdgeInsets.all(AppSpacing.xl),
+    this.padding = const EdgeInsets.all(AppSpacing.lg),
     this.borderRadius,
   });
 
