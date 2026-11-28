@@ -123,7 +123,7 @@ class _LogoPainter extends CustomPainter {
         ..shader = const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF6366F1), Color(0xFF4F46E5), Color(0xFF3730A3)],
+          colors: [Color(0xFF2563EB), Color(0xFF1D4ED8), Color(0xFF1E40AF)],
         ).createShader(box);
       if (tone == LogoTone.admin) {
         bg.shader = const LinearGradient(
@@ -180,7 +180,7 @@ class _LogoPainter extends CustomPainter {
       Paint()
         ..color = tone == LogoTone.admin
             ? const Color(0xFF22D3EE)
-            : const Color(0xFF4F46E5)
+            : const Color(0xFF1D4ED8)
         ..style = PaintingStyle.stroke
         ..strokeWidth = s * 0.075
         ..strokeCap = StrokeCap.round

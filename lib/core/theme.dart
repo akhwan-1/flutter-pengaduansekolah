@@ -31,8 +31,8 @@ class ThemeController extends ChangeNotifier {
 }
 
 class AppColors {
-  static const primary = Color(0xFF6366F1);
-  static const primaryDark = Color(0xFF4F46E5);
+  static const primary = Color(0xFF2563EB);
+  static const primaryDark = Color(0xFF1D4ED8);
   static const accent = Color(0xFF22D3EE);
   static const accentInk = Color(0xFF0891B2);
   static const success = Color(0xFF22C55E);
@@ -55,19 +55,19 @@ class AppGradients {
   static const brand = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF6366F1), Color(0xFF4F46E5)],
+    colors: [Color(0xFF2563EB), Color(0xFF1D4ED8)],
   );
 
   /// Cincin avatar profil (indigo → cyan).
   static const ring = LinearGradient(
-    colors: [Color(0xFF4F46E5), Color(0xFF22D3EE)],
+    colors: [Color(0xFF1D4ED8), Color(0xFF22D3EE)],
   );
 
   /// Sidebar & CTA yang butuh kesan dalam.
   static const brandDeep = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF4F46E5), Color(0xFF4338CA), Color(0xFF3730A3)],
+    colors: [Color(0xFF1D4ED8), Color(0xFF4338CA), Color(0xFF1E40AF)],
   );
 
   /// Hero halaman landing (mode terang).
@@ -86,7 +86,7 @@ class AppGradients {
 
   /// Pita statistik landing.
   static const stats = LinearGradient(
-    colors: [Color(0xFF4F46E5), Color(0xFF6366F1)],
+    colors: [Color(0xFF1D4ED8), Color(0xFF2563EB)],
   );
   static const statsDark = LinearGradient(
     colors: [Color(0xFF111827), Color(0xFF1E293B)],
