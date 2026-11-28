@@ -190,11 +190,12 @@ class _ComplaintsPageState extends State<ComplaintsPage> {
                 ),
                 const Divider(height: 1),
                 for (final a in _filtered) ...[
-                  InkWell(
-                    onTap: () => _openDetail(a.id),
-                    child: Container(
-                      height: 56,
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                   InkWell(
+                     onTap: () => _openDetail(a.id),
+                     hoverColor: AppColors.primary.withValues(alpha: 0.06),
+                     child: Container(
+                       height: 48,
+                       padding: const EdgeInsets.symmetric(horizontal: 8),
                       child: Row(
                         children: [
                           _cell(Text(a.trackingCode ?? '#${a.id}', style: const TextStyle(fontWeight: FontWeight.w700)), 1),
@@ -217,20 +218,16 @@ class _ComplaintsPageState extends State<ComplaintsPage> {
                             ),
                             2,
                           ),
-                          Expanded(
-                            flex: 2,
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 8),
-                              child: Align(
-                                alignment: Alignment.centerRight,
-                                child: TextButton.icon(
-                                  onPressed: () => _openDetail(a.id),
-                                  icon: const Icon(Icons.open_in_new_rounded, size: 16),
-                                  label: Text(context.tr('util.details')),
-                                ),
-                              ),
-                            ),
-                          ),
+                           Expanded(
+                             flex: 2,
+                             child: Padding(
+                               padding: const EdgeInsets.symmetric(horizontal: 8),
+                               child: Align(
+                                 alignment: Alignment.centerRight,
+                                 child: Icon(Icons.chevron_right_rounded, color: AppText.muted(context).color),
+                               ),
+                             ),
+                           ),
                         ],
                       ),
                     ),
@@ -279,11 +276,11 @@ class _ComplaintsPageState extends State<ComplaintsPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(children: [
-                  Text('#${a.id}', style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.primary)),
-                  const Spacer(),
-                  StatusBadge(status: a.status),
-                ]),
+                 Row(children: [
+                   Text(a.trackingCode ?? '#${a.id}', style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.primary)),
+                   const Spacer(),
+                   StatusBadge(status: a.status),
+                 ]),
                 const SizedBox(height: 8),
                 Text(a.keterangan, maxLines: 2, overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),

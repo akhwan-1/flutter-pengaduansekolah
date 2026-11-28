@@ -205,13 +205,13 @@ class _DetailSiswaPageState extends State<DetailSiswaPage> {
                         decoration: BoxDecoration(
                           color: isAdmin ? AppColors.primary.withValues(alpha: 0.08) : AppColors.scaffoldLight,
                           borderRadius: AppRadius.rMd,
-                          border: Border.all(color: isAdmin ? AppColors.primary.withValues(alpha: 0.2) : AppColors.borderLight),
+                          border: Border.all(color: isAdmin ? AppColors.primary.withValues(alpha: 0.2) : (Theme.of(context).dividerTheme.color ?? AppColors.borderLight)),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text('${isAdmin ? context.tr('det.byAdmin') : context.tr('det.byYou')} • ${_date(f.createdAt)}',
-                                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: isAdmin ? AppColors.primary : AppColors.textMutedLight)),
+                                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: isAdmin ? AppColors.primary : (Theme.of(context).textTheme.bodySmall?.color ?? AppColors.textMutedLight))),
                             const SizedBox(height: 4),
                             Text(f.isi, style: const TextStyle(height: 1.5)),
                           ],
