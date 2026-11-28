@@ -180,7 +180,7 @@ class _UsersPageState extends State<UsersPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('${u['nis'] ?? '-'}', style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+                Text('${u['role'] == 'admin' ? 'Administrator' : (u['nis'] ?? '-')}', style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
                 const SizedBox(height: 2),
                 Text('Role: ${u['role']}', style: AppText.muted(context, base: Theme.of(context).textTheme.bodySmall)),
               ],

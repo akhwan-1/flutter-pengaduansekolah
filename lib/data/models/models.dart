@@ -55,7 +55,7 @@ class Aspirasi {
   });
   factory Aspirasi.fromMap(Map<String, dynamic> m) => Aspirasi(
         id: m['id_aspirasi'],
-        nis: m['nis'],
+        nis: (m['nis'] as String?) ?? '',
         idKategori: m['id_kategori'],
         lokasi: m['lokasi'],
         keterangan: m['keterangan'],
@@ -136,7 +136,7 @@ class Notifikasi {
   });
   factory Notifikasi.fromMap(Map<String, dynamic> m) => Notifikasi(
         id: m['id'] as int,
-        nis: m['nis'] as String,
+        nis: (m['nis'] as String?) ?? '',
         judul: m['judul'] as String,
         isi: m['isi'] as String,
         dibaca: m['dibaca'] as bool,

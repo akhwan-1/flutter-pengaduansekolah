@@ -18,8 +18,16 @@ class ShellBackButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final canPop = GoRouter.of(context).canPop();
+    if (!canPop && onBack == null) return const SizedBox.shrink();
     return IconButton(
-      onPressed: onBack ?? () => context.pop(),
+      onPressed: onBack ?? () {
+        if (GoRouter.of(context).canPop()) {
+          context.pop();
+        } else {
+          context.go('/');
+        }
+      },
       tooltip: context.tr('util.back'),
       icon: const Icon(Icons.arrow_back_rounded, size: 20),
     );

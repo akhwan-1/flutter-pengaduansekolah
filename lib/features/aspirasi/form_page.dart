@@ -12,6 +12,8 @@ import '../../core/l10n/l10n.dart';
 import '../../data/repositories/repositories.dart';
 import '../../data/models/models.dart';
 import '../../shared/widgets/components.dart';
+import 'package:provider/provider.dart';
+import '../auth/auth_provider.dart';
 
 class FormPage extends StatefulWidget {
   const FormPage({super.key});
@@ -41,6 +43,11 @@ class _FormPageState extends State<FormPage> {
   @override
   void initState() {
     super.initState();
+    final nis = context.read<AuthProvider>().profile?['nis'] as String?;
+    if (nis != null && nis.isNotEmpty) {
+      _nis.text = nis;
+      _verifyNis();
+    }
     _repo.getKategori().then((v) {
       if (mounted) setState(() => _kats = v);
     });
@@ -285,25 +292,41 @@ class _FormPageState extends State<FormPage> {
         ),
         if (!_anonymous) ...[
           const SizedBox(height: AppSpacing.lg),
-          TextField(
-            controller: _nis,
-            textInputAction: TextInputAction.done,
-            decoration: InputDecoration(
-              labelText: 'NIS',
-              hintText: 'Masukkan NIS lalu tekan centang',
-              prefixIcon: const Icon(Icons.badge_outlined),
-              errorText: _nisError,
-              suffixIcon: _verifying
-                  ? const Padding(padding: EdgeInsets.all(12), child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)))
-                  : IconButton(
-                      icon: const Icon(Icons.check_circle_outline, color: AppColors.primary),
-                      tooltip: 'Verifikasi NIS',
-                      onPressed: _verifyNis,
-                    ),
+          if (_nis.text.isEmpty)
+            TextField(
+              controller: _nis,
+              textInputAction: TextInputAction.done,
+              decoration: InputDecoration(
+                labelText: 'NIS',
+                hintText: 'Masukkan NIS lalu tekan centang',
+                prefixIcon: const Icon(Icons.badge_outlined),
+                errorText: _nisError,
+                suffixIcon: _verifying
+                    ? const Padding(padding: EdgeInsets.all(12), child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)))
+                    : IconButton(
+                        icon: const Icon(Icons.check_circle_outline, color: AppColors.primary),
+                        tooltip: 'Verifikasi NIS',
+                        onPressed: _verifyNis,
+                      ),
+              ),
+              onSubmitted: (_) => _verifyNis(),
+            )
+          else
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppColors.primary.withValues(alpha: 0.06),
+                borderRadius: AppRadius.rMd,
+                border: Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
+              ),
+              child: Row(children: [
+                const Icon(Icons.verified_user_outlined, size: 18, color: AppColors.primary),
+                const SizedBox(width: 8),
+                Expanded(child: Text('Melapor sebagai:  (NIS: )',
+                    style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.primary))),
+              ]),
             ),
-            onSubmitted: (_) => _verifyNis(),
-          ),
-          if (_nama != null) ...[
+          if (_nama != null && _nis.text.isEmpty) ...[
             const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.all(12),
@@ -315,7 +338,7 @@ class _FormPageState extends State<FormPage> {
               child: Row(children: [
                 const Icon(Icons.check_circle, size: 18, color: AppColors.success),
                 const SizedBox(width: 8),
-                Expanded(child: Text('$_nama • Kelas $_kelas', style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.success))),
+                Expanded(child: Text(' - Kelas ', style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.success))),
               ]),
             ),
           ],
@@ -386,12 +409,12 @@ class _FormPageState extends State<FormPage> {
                   Text(context.tr('common.similar'), style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.warning)),
                 ]),
                 const SizedBox(height: 6),
-                for (final s in _similar)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 2),
-                    child: Text('• #${s['id']} — ${s['status']} (${s['tracking_code']})',
-                        style: Theme.of(context).textTheme.bodySmall),
-                  ),
+                  for (final s in _similar)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 2),
+                      child: Text('• ${s['tracking_code']} — ${s['status']}',
+                          style: Theme.of(context).textTheme.bodySmall),
+                    ),
                 const SizedBox(height: 6),
                 Text(context.tr('common.submitAnyway'), style: AppText.muted(context, base: Theme.of(context).textTheme.bodySmall)),
               ],

@@ -39,8 +39,19 @@ class AuthRepository {
   }
 
   Future<Map<String, dynamic>?> getProfile(String uid) async {
-    final res = await supabase.from('profiles').select().eq('id', uid).maybeSingle();
-    return res;
+    final res = await supabase
+        .from('profiles')
+        .select('*, siswa(nama, kelas)')
+        .eq('id', uid)
+        .maybeSingle();
+    if (res == null) return res;
+    final m = Map<String, dynamic>.from(res);
+    final siswa = m['siswa'];
+    if (siswa is Map) {
+      m['nama'] = m['nama'] ?? siswa['nama'];
+      m['kelas'] = m['kelas'] ?? siswa['kelas'];
+    }
+    return m;
   }
 
   Future<void> signOut() => supabase.auth.signOut();

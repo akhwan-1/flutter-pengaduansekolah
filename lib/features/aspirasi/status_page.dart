@@ -141,31 +141,33 @@ class _StatusPageState extends State<StatusPage> {
             ],
           ),
 
-          // Search card
-          SectionCard(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            child: Wrap(
-              spacing: AppSpacing.md,
-              runSpacing: AppSpacing.md,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                SizedBox(
-                  width: 260,
-                  child: TextField(
-                    controller: _nisCtrl,
-                    textInputAction: TextInputAction.search,
-                    onSubmitted: (_) => _search(),
-                    decoration: const InputDecoration(labelText: 'NIS', prefixIcon: Icon(Icons.badge_outlined)),
+          // Search card (hanya tampil jika belum auto-load dari session)
+          if (!_searched) ...[
+            SectionCard(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              child: Wrap(
+                spacing: AppSpacing.md,
+                runSpacing: AppSpacing.md,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  SizedBox(
+                    width: 260,
+                    child: TextField(
+                      controller: _nisCtrl,
+                      textInputAction: TextInputAction.search,
+                      onSubmitted: (_) => _search(),
+                      decoration: const InputDecoration(labelText: 'NIS', prefixIcon: Icon(Icons.badge_outlined)),
+                    ),
                   ),
-                ),
-                SizedBox(
-                  height: 46,
-                  child: FilledButton.icon(onPressed: _search, icon: const Icon(Icons.search_rounded), label: const Text('Cari')),
-                ),
-              ],
+                  SizedBox(
+                    height: 46,
+                    child: FilledButton.icon(onPressed: _search, icon: const Icon(Icons.search_rounded), label: const Text('Cari')),
+                  ),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.lg),
+          ],
 
           // Filter chips
           if (_searched && _error == null && _items.isNotEmpty)

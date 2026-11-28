@@ -415,7 +415,7 @@ class _DetailAdminPageState extends State<DetailAdminPage> {
                 ),
                 Expanded(
                   child: Text(
-                    '${log.action} oleh ${log.actor ?? '-'} • ${log.createdAt.toLocal()}',
+                    '${log.action} oleh ${log.actor != null ? 'Admin' : 'Sistem'}  -  ${log.createdAt.toLocal()}',
                     style: AppText.muted(context, base: Theme.of(context).textTheme.bodySmall),
                   ),
                 ),
