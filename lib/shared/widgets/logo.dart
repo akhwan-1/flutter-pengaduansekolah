@@ -48,7 +48,7 @@ class AppLogo extends StatelessWidget {
   final LogoTone tone;
   final String label;
   final String? tagline;
-  final Color textColor;
+  final Color? textColor;
   final Color? taglineColor;
   final double spacing;
 
@@ -58,13 +58,15 @@ class AppLogo extends StatelessWidget {
     this.tone = LogoTone.brand,
     this.label = 'Pengaduan Sekolah',
     this.tagline,
-    this.textColor = const Color(0xFF0F172A),
+    this.textColor,
     this.taglineColor,
     this.spacing = 10,
   });
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final effectiveTextColor = textColor ?? (isDark ? Colors.white : const Color(0xFF0F172A));
     final taglineStyle = Theme.of(context).textTheme.bodySmall;
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -80,7 +82,7 @@ class AppLogo extends StatelessWidget {
                 label,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  color: textColor,
+                   color: effectiveTextColor,
                   fontWeight: FontWeight.w800,
                   fontSize: markSize * 0.52,
                   height: 1.15,

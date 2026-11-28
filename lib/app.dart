@@ -20,7 +20,7 @@ class App extends StatelessWidget {
       listenable: Listenable.merge([themeController, localeController]),
       builder: (context, _) {
         return MaterialApp.router(
-          title: 'Pengaduan Sarana Sekolah',
+          title: localeController.code == 'en' ? 'School Facility Complaints' : 'Pengaduan Sarana Sekolah',
           theme: AppTheme.light(),
           darkTheme: AppTheme.dark(),
           themeMode: themeController.mode,

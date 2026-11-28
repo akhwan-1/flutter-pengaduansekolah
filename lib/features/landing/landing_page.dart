@@ -112,7 +112,7 @@ class _TopBar extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const AppLogo(markSize: 30),
+           AppLogo(markSize: 30, label: context.tr('landing.brand')),
           if (isDesktop) ...[
             const SizedBox(width: 36),
             _NavLink(label: context.tr('landing.navFeatures'), onTap: onFitur),

@@ -136,10 +136,10 @@ class _BrandPanel extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const AppLogo(
+                   AppLogo(
                     markSize: 44,
                     tone: LogoTone.white,
-                    label: 'Pengaduan Sekolah',
+                    label: context.tr('landing.brand'),
                     textColor: Colors.white,
                     taglineColor: Colors.white70,
                     spacing: 14,
