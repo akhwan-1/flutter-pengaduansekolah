@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/theme.dart';
 import '../../core/tokens.dart';
 import '../../shared/widgets/components.dart';
@@ -54,7 +55,7 @@ class StudentProfilePage extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const PageHeader(title: 'Profil', subtitle: 'Informasi akun dan sesi kamu'),
+           PageHeader(title: context.tr('prof.title'), subtitle: context.tr('prof.name')),
           SectionCard(
             child: Column(
               children: [

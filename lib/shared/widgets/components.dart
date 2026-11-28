@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/constants.dart';
 import '../../core/theme.dart';
 import '../../core/tokens.dart';
@@ -105,7 +106,7 @@ class SectionCard extends StatelessWidget {
               children: [
                 if (leading != null) ...[leading!, const SizedBox(width: 12)],
                 Expanded(child: Text(title!, style: AppText.sectionTitle(context))),
-                if (trailing != null) trailing!,
+                ?trailing,
               ],
             ),
             const SizedBox(height: AppSpacing.lg),
@@ -260,6 +261,11 @@ class _HoverCardState extends State<HoverCard> {
   }
 }
 
+String _statusLabel(BuildContext context, String status) {
+  final key = 'status.${status.toLowerCase()}';
+  final t = context.tr(key);
+  return t == key ? status : t;
+}
 class StatusBadge extends StatelessWidget {
   final String status;
   const StatusBadge({super.key, required this.status});
@@ -299,8 +305,9 @@ class StatusBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = _color(context);
+    final label = _label(context);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.10),
         borderRadius: AppRadius.rPill,
@@ -309,9 +316,15 @@ class StatusBadge extends StatelessWidget {
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(_icon(), size: 13, color: color),
         const SizedBox(width: 5),
-        Text(status, style: TextStyle(color: color, fontWeight: FontWeight.w600, fontSize: 12)),
+        Text(label, style: TextStyle(color: color, fontWeight: FontWeight.w600, fontSize: 12)),
       ]),
     );
+  }
+
+  String _label(BuildContext context) {
+    final key = 'status.${status.toLowerCase()}';
+    final t = context.tr(key);
+    return t == key ? status : t;
   }
 }
 
@@ -476,9 +489,9 @@ class StatusTimeline extends StatelessWidget {
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.only(top: 2),
-                child: Text(
-                  steps[i],
-                  style: TextStyle(
+                  child: Text(
+                    _statusLabel(context, steps[i]),
+                    style: TextStyle(
                     fontWeight: isCurrent ? FontWeight.w700 : FontWeight.w500,
                     color: done ? null : pendingText.color,
                   ),
@@ -527,8 +540,8 @@ class EvidenceGallery extends StatelessWidget {
                   child: CachedNetworkImage(
                     imageUrl: url,
                     fit: BoxFit.contain,
-                    placeholder: (_, __) => const SizedBox(width: 240, height: 240, child: Center(child: CircularProgressIndicator())),
-                    errorWidget: (_, __, ___) => SizedBox(
+                    placeholder: (_, _) => const SizedBox(width: 240, height: 240, child: Center(child: CircularProgressIndicator())),
+                    errorWidget: (_, _, _) => SizedBox(
                       width: 240,
                       height: 240,
                       child: Icon(Icons.broken_image_outlined, color: brokenColor),
@@ -547,8 +560,8 @@ class EvidenceGallery extends StatelessWidget {
                 width: 96,
                 height: 96,
                 fit: BoxFit.cover,
-                placeholder: (_, __) => Container(width: 96, height: 96, color: placeholderColor),
-                errorWidget: (_, __, ___) => Container(
+                placeholder: (_, _) => Container(width: 96, height: 96, color: placeholderColor),
+                errorWidget: (_, _, _) => Container(
                   width: 96,
                   height: 96,
                   color: placeholderColor,

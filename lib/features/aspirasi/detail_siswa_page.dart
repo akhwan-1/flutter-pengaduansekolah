@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../data/repositories/repositories.dart';
 import '../../data/models/models.dart';
 import '../auth/auth_provider.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/theme.dart';
 import '../../core/tokens.dart';
 import '../../shared/widgets/components.dart';
@@ -39,15 +40,21 @@ class _DetailSiswaPageState extends State<DetailSiswaPage> {
 
   Future<void> _load() async {
     final nis = context.read<AuthProvider>().profile?['nis'] as String? ?? '';
-    final results = await Future.wait([
-      _repo.getAspirasiByNis(nis),
-      _repo.getFeedback(widget.id, nis),
-      _buktiRepo.getByAspirasi(widget.id, nis),
-    ]);
-    final list = results[0] as List<Aspirasi>;
-    Aspirasi? a;
-    try { a = list.firstWhere((e) => e.id == widget.id); } catch (_) { a = null; }
-    if (mounted) setState(() { _a = a; _fbs = results[1] as List<UmpanBalik>; _bukti = results[2] as List<AspirasiBukti>; _loading = false; });
+    try {
+      final results = await Future.wait([
+        _repo.getAspirasiByNis(nis),
+        _repo.getFeedback(widget.id, nis),
+        _buktiRepo.getByAspirasi(widget.id, nis),
+      ]);
+      final list = (results[0] as List?)?.cast<Aspirasi>() ?? const <Aspirasi>[];
+      Aspirasi? a;
+      try { a = list.firstWhere((e) => e.id == widget.id); } catch (_) { a = null; }
+      final fbs = (results[1] as List?)?.cast<UmpanBalik>() ?? const <UmpanBalik>[];
+      final bukti = (results[2] as List?)?.cast<AspirasiBukti>() ?? const <AspirasiBukti>[];
+      if (mounted) setState(() { _a = a; _fbs = fbs; _bukti = bukti; _loading = false; });
+    } catch (e) {
+      if (mounted) setState(() => _loading = false);
+    }
   }
 
   Future<void> _sendReply() async {
@@ -72,11 +79,11 @@ class _DetailSiswaPageState extends State<DetailSiswaPage> {
   @override
   Widget build(BuildContext context) {
     if (_loading) {
-      return const AppPage(
+      return AppPage(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            PageHeader(title: 'Detail Aduan'),
+            PageHeader(title: context.tr('det.title')),
             SectionCard(child: LoadingSkeleton(lines: 6, height: 48)),
           ],
         ),
@@ -84,13 +91,13 @@ class _DetailSiswaPageState extends State<DetailSiswaPage> {
     }
     final a = _a;
     if (a == null) {
-      return const AppPage(
+      return AppPage(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            PageHeader(title: 'Detail Aduan'),
+            PageHeader(title: context.tr('det.title')),
             SectionCard(
-              child: EmptyState(title: 'Data tidak ditemukan', subtitle: 'Aduan ini mungkin sudah dihapus', icon: Icons.search_off),
+              child: EmptyState(title: context.tr('common.notFound'), subtitle: context.tr('det.deleted'), icon: Icons.search_off),
             ),
           ],
         ),
@@ -102,9 +109,8 @@ class _DetailSiswaPageState extends State<DetailSiswaPage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           PageHeader(
-            title: 'Aduan #${a.id}',
+            title: '${context.tr('det.title')} #${a.trackingCode ?? a.id}',
             subtitle: '${a.namaKategori ?? '-'} • ${a.lokasi}',
-            actions: [StatusBadge(status: a.status)],
           ),
 
           SectionCard(
@@ -154,7 +160,7 @@ class _DetailSiswaPageState extends State<DetailSiswaPage> {
                   ],
                 ),
               );
-              final timelineCard = SectionCard(title: 'Status Aduan', child: StatusTimeline(status: a.status));
+               final timelineCard = SectionCard(title: context.tr('det.status'), child: StatusTimeline(status: a.status));
 
               if (twoCol) {
                 return Row(

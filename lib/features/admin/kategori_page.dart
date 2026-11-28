@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/theme.dart';
 import '../../core/tokens.dart';
 import '../../data/models/models.dart';
@@ -88,8 +89,8 @@ class _KategoriPageState extends State<KategoriPage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           PageHeader(
-            title: 'Kelola Kategori',
-            subtitle: 'Daftar kategori aduan yang tersedia',
+            title: context.tr('page.categories'),
+            subtitle: context.tr('kat.title'),
             actions: [
               FilledButton.icon(
                 onPressed: () => _addOrEdit(),

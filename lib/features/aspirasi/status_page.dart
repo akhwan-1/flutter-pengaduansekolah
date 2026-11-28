@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/constants.dart';
 import '../../core/errors.dart';
 import '../../core/theme.dart';
@@ -57,7 +58,11 @@ class _StatusPageState extends State<StatusPage> {
         _repo.getAspirasiByNis(nis),
         _notifRepo.list(nis),
       ]);
-      setState(() { _items = results[0] as List<Aspirasi>; _notifs = results[1] as List<Notifikasi>; _loading = false; });
+      setState(() {
+        _items = (results[0] as List?)?.cast<Aspirasi>() ?? const <Aspirasi>[];
+        _notifs = (results[1] as List?)?.cast<Notifikasi>() ?? const <Notifikasi>[];
+        _loading = false;
+      });
     } catch (e) {
       setState(() { _error = friendlyError(e); _loading = false; });
     }
@@ -109,8 +114,8 @@ class _StatusPageState extends State<StatusPage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           PageHeader(
-            title: 'Aduan Saya',
-            subtitle: 'Pantau status dan tanggapan admin',
+            title: context.tr('page.myComplaints'),
+            subtitle: context.tr('stt.subtitle'),
             actions: [
               if (_notifs.isNotEmpty)
                 Stack(

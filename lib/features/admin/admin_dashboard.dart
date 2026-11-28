@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/constants.dart';
 import '../../core/theme.dart';
 import '../../core/tokens.dart';
@@ -59,8 +60,8 @@ class _AdminDashboardState extends State<AdminDashboard> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           PageHeader(
-            title: 'Dashboard',
-            subtitle: 'Ringkasan pengaduan sarana sekolah',
+            title: context.tr('dash.title'),
+            subtitle: context.tr('dash.subtitle'),
             actions: [
               IconButton.filledTonal(onPressed: _load, icon: const Icon(Icons.refresh_rounded), tooltip: 'Muat ulang'),
               IconButton.filledTonal(

@@ -131,7 +131,7 @@ class _TrackingPageState extends State<TrackingPage> {
                     Row(
                       children: [
                         Expanded(
-                          child: Text('#${_data!['id']}  •  ${_data!['kategori'] ?? '-'}',
+                          child: Text('Kode ${_data!['tracking_code'] ?? '-'}  •  ${_data!['kategori'] ?? '-'}',
                               style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
                         ),
                         StatusBadge(status: _data!['status'] as String),
@@ -169,7 +169,7 @@ class _TrackingPageState extends State<TrackingPage> {
               Center(
                 child: TextButton(
                   onPressed: () => context.go('/login'),
-                  child: Text(l('auth.login') + ' →'),
+                   child: Text('${l('auth.login')} →'),
                 ),
               ),
             ],

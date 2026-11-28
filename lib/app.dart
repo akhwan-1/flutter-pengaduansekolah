@@ -26,12 +26,38 @@ class App extends StatelessWidget {
           themeMode: themeController.mode,
           locale: Locale(localeController.code),
           localizationsDelegates: const [
+            // ignore: deprecated_member_use
             GlobalMaterialLocalizations.delegate,
             GlobalWidgetsLocalizations.delegate,
+            // ignore: deprecated_member_use
             GlobalCupertinoLocalizations.delegate,
           ],
-          supportedLocales: const [Locale('id'), Locale('en')],
+          supportedLocales: const [Locale('en')],
           routerConfig: router,
+          builder: (context, child) {
+            ErrorWidget.builder = (details) => Material(
+              color: Theme.of(context).scaffoldBackgroundColor,
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.error_outline, size: 48, color: Colors.red),
+                      const SizedBox(height: 12),
+                      const Text('Terjadi kesalahan. Silakan muat ulang halaman.'),
+                      const SizedBox(height: 12),
+                      OutlinedButton(
+                        onPressed: () {},
+                        child: const Text('Muat ulang'),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+            return child ?? const SizedBox.shrink();
+          },
         );
       },
     );

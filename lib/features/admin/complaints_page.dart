@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/constants.dart';
 import '../../core/theme.dart';
 import '../../core/tokens.dart';
@@ -65,8 +66,8 @@ class _ComplaintsPageState extends State<ComplaintsPage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           PageHeader(
-            title: 'Kelola Aduan',
-            subtitle: 'Filter, prioritaskan, dan tindak lanjuti aduan masuk',
+            title: context.tr('cmp.title'),
+            subtitle: context.tr('cmp.subtitle'),
             actions: [
               IconButton.filledTonal(
                 onPressed: _load,
@@ -95,7 +96,7 @@ class _ComplaintsPageState extends State<ComplaintsPage> {
                 SizedBox(
                   height: 46,
                   child: DropdownButtonFormField<int?>(
-                    value: _filterKat,
+                    initialValue: _filterKat,
                     decoration: const InputDecoration(labelText: 'Kategori', isDense: true),
                     items: [
                       const DropdownMenuItem<int?>(value: null, child: Text('Semua')),
@@ -196,7 +197,7 @@ class _ComplaintsPageState extends State<ComplaintsPage> {
                       padding: const EdgeInsets.symmetric(horizontal: 8),
                       child: Row(
                         children: [
-                          _cell(Text('#${a.id}', style: const TextStyle(fontWeight: FontWeight.w700)), 1),
+                          _cell(Text(a.trackingCode ?? '#${a.id}', style: const TextStyle(fontWeight: FontWeight.w700)), 1),
                           _cell(Text(a.namaSiswa ?? a.nis, maxLines: 1, overflow: TextOverflow.ellipsis), 3),
                           _cell(Text(a.namaKategori ?? '-', maxLines: 1, overflow: TextOverflow.ellipsis), 2),
                           _cell(Text(a.lokasi, maxLines: 1, overflow: TextOverflow.ellipsis), 3),

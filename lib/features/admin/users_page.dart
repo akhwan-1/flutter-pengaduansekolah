@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/theme.dart';
 import '../../core/errors.dart';
 import '../../core/tokens.dart';
@@ -28,9 +29,17 @@ class _UsersPageState extends State<UsersPage> {
     setState(() => _loading = true);
     final res = await supabase
         .from('profiles')
-        .select('id,nis,role,account_status,created_at')
+        .select('id,nis,role,account_status,created_at,siswa(nama,kelas)')
         .order('created_at', ascending: false);
-    if (mounted) setState(() { _users = List<Map<String, dynamic>>.from(res as List); _loading = false; });
+    final list = List<Map<String, dynamic>>.from(res as List);
+    for (final u in list) {
+      final s = u['siswa'];
+      if (s is Map) {
+        u['nama'] = (u['nama'] as String?) ?? s['nama'] as String?;
+        u['kelas'] = (u['kelas'] as String?) ?? s['kelas'] as String?;
+      }
+    }
+    if (mounted) setState(() { _users = list; _loading = false; });
   }
 
   Future<void> _approve(String uid) async {
@@ -56,7 +65,7 @@ class _UsersPageState extends State<UsersPage> {
   List<Map<String, dynamic>> get _filtered {
     if (_query.isEmpty) return _users;
     final q = _query.toLowerCase();
-    return _users.where((u) => '${u['nis'] ?? ''}'.toLowerCase().contains(q) || '${u['role']}'.toLowerCase().contains(q)).toList();
+    return _users.where((u) => '${u['nama'] ?? ''}'.toLowerCase().contains(q) || '${u['nis'] ?? ''}'.toLowerCase().contains(q) || '${u['role']}'.toLowerCase().contains(q)).toList();
   }
 
   List<Map<String, dynamic>> get _pending => _filtered.where((u) => u['account_status'] == 'pending').toList();
@@ -70,8 +79,8 @@ class _UsersPageState extends State<UsersPage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           PageHeader(
-            title: 'Pengguna',
-            subtitle: 'Approval akun siswa dan daftar pengguna',
+            title: context.tr('usr.title'),
+            subtitle: context.tr('usr.subtitle'),
             actions: [
               IconButton.filledTonal(onPressed: _load, icon: const Icon(Icons.refresh_rounded), tooltip: 'Muat ulang'),
             ],
@@ -155,6 +164,16 @@ class _UsersPageState extends State<UsersPage> {
     );
   }
 
+  String _displayName(Map<String, dynamic> u) {
+    final role = u['role'] as String? ?? '';
+    final nama = (u['nama'] as String?)?.trim();
+    if (nama != null && nama.isNotEmpty) return nama;
+    if (role == 'admin') return 'Administrator';
+    final nis = u['nis'] as String?;
+    if (nis != null && nis.isNotEmpty) return nis;
+    return '-';
+  }
+
   Widget _pendingCard(BuildContext context, Map<String, dynamic> u) {
     return Container(
       decoration: BoxDecoration(
@@ -180,7 +199,7 @@ class _UsersPageState extends State<UsersPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('${u['role'] == 'admin' ? 'Administrator' : (u['nis'] ?? '-')}', style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+                Text(_displayName(u), style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
                 const SizedBox(height: 2),
                 Text('Role: ${u['role']}', style: AppText.muted(context, base: Theme.of(context).textTheme.bodySmall)),
               ],
@@ -230,7 +249,7 @@ class _UsersPageState extends State<UsersPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('${u['nis'] ?? '-'}', style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                Text(_displayName(u), style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
                 const SizedBox(height: 2),
                 Text('Role: $role', style: AppText.muted(context, base: Theme.of(context).textTheme.bodySmall)),
               ],

@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'dart:typed_data';
 import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -32,7 +31,6 @@ class _FormPageState extends State<FormPage> {
   bool _saving = false;
   bool _verifying = false;
   String? _nama;
-  String? _kelas;
   String? _nisError;
   final List<XFile> _images = [];
   final _picker = ImagePicker();
@@ -83,13 +81,13 @@ class _FormPageState extends State<FormPage> {
   Future<void> _verifyNis() async {
     final nis = _nis.text.trim();
     if (nis.isEmpty) return;
-    setState(() { _verifying = true; _nisError = null; _nama = null; _kelas = null; });
+    setState(() { _verifying = true; _nisError = null; _nama = null; });
     final siswa = await _repo.verifySiswa(nis);
     if (!mounted) return;
     if (siswa == null) {
       setState(() { _nisError = 'NIS tidak terdaftar'; _verifying = false; });
     } else {
-      setState(() { _nama = siswa['nama'] as String?; _kelas = siswa['kelas'] as String?; _verifying = false; });
+      setState(() { _nama = siswa['nama'] as String?; _verifying = false; });
     }
   }
 
@@ -235,7 +233,7 @@ class _FormPageState extends State<FormPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const PageHeader(title: 'Buat Aduan', subtitle: 'Laporkan kerusakan sarana sekolah'),
+           PageHeader(title: context.tr('form.title'), subtitle: context.tr('form.description')),
           _section(context, 1, 'Identitas Pelapor', child: _identitySection(context)),
           const SizedBox(height: AppSpacing.lg),
           _section(context, 2, 'Detail Aduan', child: _detailSection(context)),

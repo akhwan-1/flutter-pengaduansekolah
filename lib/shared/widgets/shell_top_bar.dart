@@ -64,7 +64,7 @@ class ShellTopBar extends StatelessWidget implements PreferredSizeWidget {
         decoration: BoxDecoration(border: Border(bottom: BorderSide(color: border))),
         child: Row(
           children: [
-            if (leading != null) leading!,
+            ?leading,
             const Spacer(),
             for (final a in actions) a,
             const SizedBox(width: AppSpacing.sm),
@@ -263,7 +263,7 @@ class _NotificationBellState extends State<NotificationBell> {
       tooltip: context.tr('util.notifications'),
       onSelected: (id) async {
         await _repo.markRead(id, nis);
-        if (mounted) context.go(widget.profileRoute);
+        if (context.mounted) context.go(widget.profileRoute);
         _load();
       },
       itemBuilder: (_) {

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/errors.dart';
 import '../../core/theme.dart';
 import '../../core/tokens.dart';
@@ -28,7 +29,7 @@ class SettingsPage extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const PageHeader(title: 'Pengaturan', subtitle: 'Preferensi tampilan dan akun'),
+          PageHeader(title: context.tr('set.title'), subtitle: context.tr('set.profile')),
 
           // Appearance
           SectionCard(

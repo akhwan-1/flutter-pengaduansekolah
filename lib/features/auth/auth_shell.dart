@@ -69,7 +69,7 @@ class AuthShell extends StatelessWidget {
                     label: Text(context.tr('landing.brand')),
                   ),
                   const Spacer(),
-                  if (trailing != null) trailing!,
+                  ?trailing,
                   const ThemeToggle(),
                 ],
               ),

@@ -100,7 +100,7 @@ class _AdminDrawer extends StatelessWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(context.tr('landing.brand') + ' ' + context.tr('landing.tagline'),
+                    Text('${context.tr('landing.brand')} ${context.tr('landing.tagline')}',
                         style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16)),
                     Text(context.tr('nav.adminPanel'),
                         style: const TextStyle(color: Colors.white60, fontSize: 12)),
@@ -162,7 +162,7 @@ class _AdminSidebar extends StatelessWidget {
                 : AppLogo(
                     markSize: 38,
                     tone: LogoTone.white,
-                    label: context.tr('landing.brand') + ' ' + context.tr('landing.tagline'),
+                    label: '${context.tr('landing.brand')} ${context.tr('landing.tagline')}',
                     tagline: context.tr('nav.adminPanel'),
                     textColor: Colors.white,
                     taglineColor: Colors.white70,

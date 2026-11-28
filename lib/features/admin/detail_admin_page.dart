@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/constants.dart';
 import '../../core/errors.dart';
 import '../../core/theme.dart';
@@ -47,30 +48,38 @@ class _DetailAdminPageState extends State<DetailAdminPage> {
   }
 
   Future<void> _load() async {
-    final results = await Future.wait([
-      _aspRepo.getById(widget.id),
-      _fbRepo.listByAspirasi(widget.id),
-      _buktiRepo.getAdmin(widget.id),
-      _auditRepo.list('aspirasi', widget.id),
-      supabase.from('profiles').select('id, nis, role').inFilter('role', ['admin', 'teknisi']),
-    ]);
-    final a = results[0] as Aspirasi?;
-    if (mounted) {
-      setState(() {
-        _a = a;
-        _fbs = results[1] as List<UmpanBalik>;
-        _bukti = results[2] as List<AspirasiBukti>;
-        _audit = results[3] as List<AuditLog>;
-        _teknisi = List<Map<String, dynamic>>.from(results[4] as List);
-        if (a != null) {
-          _status = a.status;
-          _progress = a.progress;
-          _prioritas = a.prioritas;
-          _slaDeadline = a.slaDeadline;
-          _selectedTeknisi = a.assignedTo;
-        }
-        _loading = false;
-      });
+    try {
+      final results = await Future.wait([
+        _aspRepo.getById(widget.id),
+        _fbRepo.listByAspirasi(widget.id),
+        _buktiRepo.getAdmin(widget.id),
+        _auditRepo.list('aspirasi', widget.id),
+        supabase.from('profiles').select('id, nis, role, siswa(nama)').inFilter('role', ['admin', 'teknisi']),
+      ]);
+      final a = results[0] as Aspirasi?;
+      if (mounted) {
+        setState(() {
+          _a = a;
+          _fbs = (results[1] as List?)?.cast<UmpanBalik>() ?? const <UmpanBalik>[];
+          _bukti = (results[2] as List?)?.cast<AspirasiBukti>() ?? const <AspirasiBukti>[];
+          _audit = (results[3] as List?)?.cast<AuditLog>() ?? const <AuditLog>[];
+          _teknisi = List<Map<String, dynamic>>.from((results[4] as List?) ?? const []);
+          for (final t in _teknisi) {
+            final s = t['siswa'];
+            if (s is Map) t['nama'] = (t['nama'] as String?) ?? s['nama'] as String?;
+          }
+          if (a != null) {
+            _status = a.status;
+            _progress = a.progress;
+            _prioritas = a.prioritas;
+            _slaDeadline = a.slaDeadline;
+            _selectedTeknisi = a.assignedTo;
+          }
+          _loading = false;
+        });
+      }
+    } catch (_) {
+      if (mounted) setState(() => _loading = false);
     }
   }
 
@@ -124,7 +133,7 @@ class _DetailAdminPageState extends State<DetailAdminPage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           PageHeader(
-            title: 'Aduan #${a.id}',
+            title: '${context.tr('adet.title')} #${a.trackingCode ?? a.id}',
             subtitle: '${a.namaSiswa ?? a.nis} • ${a.namaKategori ?? '-'} • ${a.lokasi}',
             actions: [StatusBadge(status: a.status)],
           ),
@@ -305,7 +314,7 @@ class _DetailAdminPageState extends State<DetailAdminPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           DropdownButtonFormField<String>(
-            value: _prioritas,
+            initialValue: _prioritas,
             decoration: const InputDecoration(labelText: 'Prioritas'),
             items: const ['rendah', 'normal', 'tinggi'].map((p) => DropdownMenuItem(value: p, child: Text(p))).toList(),
             onChanged: (v) => setState(() => _prioritas = v!),
@@ -363,10 +372,10 @@ class _DetailAdminPageState extends State<DetailAdminPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           DropdownButtonFormField<String>(
-            value: _selectedTeknisi,
+            initialValue: _selectedTeknisi,
             decoration: const InputDecoration(labelText: 'Teknisi / Admin'),
-            items: _teknisi
-                .map((t) => DropdownMenuItem(value: t['id'] as String, child: Text('${t['nis'] ?? t['id']} (${t['role']})')))
+             items: _teknisi
+                 .map((t) => DropdownMenuItem(value: t['id'] as String, child: Text('${(t['nama'] as String?)?.trim().isNotEmpty == true ? t['nama'] : (t['nis'] ?? 'Admin')} (${t['role']})')))
                 .toList(),
             onChanged: (v) => setState(() => _selectedTeknisi = v),
           ),

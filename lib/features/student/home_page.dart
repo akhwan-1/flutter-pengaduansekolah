@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/constants.dart';
 import '../../core/theme.dart';
 import '../../core/tokens.dart';
@@ -58,8 +59,8 @@ class _StudentHomePageState extends State<StudentHomePage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           PageHeader(
-            title: 'Halo, $nama',
-            subtitle: kelas != null ? 'Kelas $kelas - Pantau aduan sarana sekolahmu' : 'Pantau aduan sarana sekolahmu',
+            title: '${context.tr('home.hello')}, $nama',
+            subtitle: kelas != null ? '${context.tr('reg.kelas')} $kelas - ${context.tr('home.subtitle')}' : context.tr('home.subtitle'),
           ),
 
           // Hero CTA
@@ -93,7 +94,7 @@ class _StudentHomePageState extends State<StudentHomePage> {
                           style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: AppColors.primary, padding: const EdgeInsets.symmetric(vertical: 16)),
                           onPressed: () => context.go('/app/complaints/new'),
                           icon: const Icon(Icons.add_circle_outline),
-                          label: const Text('Buat Aduan'),
+                          label: Text(context.tr('home.newComplaint')),
                         ),
                       ),
                     ],
