@@ -97,15 +97,6 @@ class _UsersPageState extends State<UsersPage> {
     );
   }
 
-  Future<void> _setAccountStatus(String uid, String status) async {
-    try {
-      await _repo.setAccountStatus(uid, status);
-      await _load();
-    } catch (e) {
-      if (mounted) Toast.show(context, friendlyError(e), error: true);
-    }
-  }
-
   List<Map<String, dynamic>> get _filtered {
     if (_query.isEmpty) return _users;
     final q = _query.toLowerCase();

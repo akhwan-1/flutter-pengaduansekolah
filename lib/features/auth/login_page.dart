@@ -153,13 +153,11 @@ class _RoleToggle extends StatelessWidget {
   final String value;
   final String studentLabel;
   final String adminLabel;
-  final String petugasLabel;
   final ValueChanged<String>? onChanged;
   const _RoleToggle({
     required this.value,
     required this.studentLabel,
     required this.adminLabel,
-    this.petugasLabel = 'Petugas',
     this.onChanged,
   });
 
@@ -176,7 +174,7 @@ class _RoleToggle extends StatelessWidget {
       child: Row(
         children: [
           _pill(context, AppConstants.roleSiswa, studentLabel, Icons.school_outlined),
-          _pill(context, AppConstants.rolePetugas, petugasLabel, Icons.engineering_outlined),
+          _pill(context, AppConstants.rolePetugas, 'Petugas', Icons.engineering_outlined),
           _pill(context, AppConstants.roleAdmin, adminLabel, Icons.shield_outlined),
         ],
       ),

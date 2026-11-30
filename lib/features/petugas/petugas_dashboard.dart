@@ -15,7 +15,6 @@ class PetugasDashboard extends StatefulWidget {
 class _PetugasDashboardState extends State<PetugasDashboard> {
   final _repo = AspirasiRepository();
   Map<String, dynamic> _m = {};
-  bool _loading = true;
 
   @override
   void initState() {
@@ -24,13 +23,10 @@ class _PetugasDashboardState extends State<PetugasDashboard> {
   }
 
   Future<void> _load() async {
-    setState(() => _loading = true);
     try {
       final m = await _repo.getPetugasDashboardMetrics();
-      if (mounted) setState(() { _m = m; _loading = false; });
-    } catch (_) {
-      if (mounted) setState(() => _loading = false);
-    }
+      if (mounted) setState(() => _m = m);
+    } catch (_) {}
   }
 
   @override
