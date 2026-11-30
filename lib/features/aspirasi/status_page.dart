@@ -219,7 +219,7 @@ class _StatusPageState extends State<StatusPage> {
   Widget _complaintCard(BuildContext context, Aspirasi a) {
     final created = '${a.createdAt.day.toString().padLeft(2, '0')}/${a.createdAt.month.toString().padLeft(2, '0')}/${a.createdAt.year}';
     return HoverCard(
-      onTap: () => context.push('/app/complaints/${a.id}'),
+      onTap: () => context.push('/app/complaints/${a.id}?nis=${Uri.encodeComponent(_nisCtrl.text.trim())}'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

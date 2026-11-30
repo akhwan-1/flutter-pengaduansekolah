@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:go_router/go_router.dart';
 import '../../data/repositories/repositories.dart';
 import '../../data/models/models.dart';
 import '../auth/auth_provider.dart';
@@ -41,7 +42,11 @@ class _DetailSiswaPageState extends State<DetailSiswaPage> {
   }
 
   Future<void> _load() async {
-    final nis = context.read<AuthProvider>().profile?['nis'] as String? ?? '';
+    String nis = context.read<AuthProvider>().profile?['nis'] as String? ?? '';
+    try { nis = GoRouterState.of(context).uri.queryParameters['nis'] ?? nis; } catch (_) {}
+    if (nis.isEmpty) {
+      try { nis = GoRouterState.of(context).uri.queryParameters['nis'] ?? ''; } catch (_) {}
+    }
     try {
       Aspirasi? a = await _aspRepo.getById(widget.id);
       if (a == null && nis.isNotEmpty) {
@@ -61,7 +66,8 @@ class _DetailSiswaPageState extends State<DetailSiswaPage> {
   Future<void> _sendReply() async {
     final text = _replyCtrl.text.trim();
     if (text.isEmpty) return;
-    final nis = context.read<AuthProvider>().profile?['nis'] as String? ?? '';
+    String nis = context.read<AuthProvider>().profile?['nis'] as String? ?? '';
+    try { nis = GoRouterState.of(context).uri.queryParameters['nis'] ?? nis; } catch (_) {}
     setState(() => _sending = true);
     try {
       await _feedbackRepo.reply(widget.id, text, pengirim: 'siswa');
