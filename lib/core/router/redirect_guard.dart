@@ -15,6 +15,7 @@ String? redirectPath({
       loc == '/lacak' || loc.startsWith('/lacak/')) {
     if (loggedIn && profile != null) {
       if (role == AppConstants.roleAdmin) return '/admin';
+      if (role == AppConstants.rolePetugas) return '/petugas';
       if (role == AppConstants.roleSiswa && status == 'active') return '/app';
     }
     return null;
@@ -23,6 +24,7 @@ String? redirectPath({
   // Student area
   if (loc.startsWith('/app')) {
     if (!loggedIn || profile == null) return '/login';
+    if (role == AppConstants.rolePetugas) return '/petugas';
     if (role != AppConstants.roleSiswa) {
       return role == AppConstants.roleAdmin ? '/admin' : '/login';
     }
@@ -30,9 +32,19 @@ String? redirectPath({
     return null;
   }
 
+  // Petugas area
+  if (loc.startsWith('/petugas')) {
+    if (!loggedIn || profile == null) return '/login';
+    if (role == AppConstants.roleAdmin) return '/admin';
+    if (role != AppConstants.rolePetugas) return '/app';
+    if (status != 'active') return '/login';
+    return null;
+  }
+
   // Admin area
   if (loc.startsWith('/admin')) {
     if (!loggedIn || profile == null) return '/login';
+    if (role == AppConstants.rolePetugas) return '/petugas';
     if (role != AppConstants.roleAdmin) return '/app';
     return null;
   }

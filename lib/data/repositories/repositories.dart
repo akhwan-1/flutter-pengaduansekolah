@@ -54,6 +54,30 @@ class AuthRepository {
     return m;
   }
 
+  Future<void> signInPetugas(String username, String password) async {
+    if (username.trim().isEmpty || password.isEmpty) throw Exception('Username dan password wajib diisi');
+    final email = '${username.trim()}@petugas.app';
+    await supabase.auth.signInWithPassword(email: email, password: password);
+  }
+
+  Future<void> setAccountStatus(String uid, String status) async {
+    await supabase.rpc('set_account_status', params: {'p_uid': uid, 'p_status': status});
+  }
+
+  Future<void> createPetugasAccount({required String username, required String nama, required String password}) async {
+    final res = await supabase.functions.invoke('create-staff-account', body: {
+      'username': username.trim(),
+      'nama': nama.trim(),
+      'password': password,
+      'role': 'petugas',
+    });
+    if (res.status != 200) {
+      final data = res.data;
+      final msg = (data is Map && data['error'] != null) ? data['error'].toString() : 'Gagal membuat akun petugas';
+      throw Exception(msg);
+    }
+  }
+
   Future<void> signOut() => supabase.auth.signOut();
 
   Future<void> approveSiswa(String uid) async {
@@ -174,6 +198,44 @@ class AspirasiRepository {
   Future<Map<String, dynamic>> getAdminDashboardMetrics() async {
     final res = await supabase.rpc('get_admin_dashboard_metrics');
     return Map<String, dynamic>.from(res as Map);
+  }
+
+  Future<List<Aspirasi>> listAssigned() async {
+    final res = await supabase.rpc('get_assigned_aspirasi');
+    return (res as List).map((e) {
+      final m = Map<String, dynamic>.from(e as Map);
+      return Aspirasi(
+        id: m['id_aspirasi'] as int,
+        nis: (m['nis'] as String?) ?? '',
+        idKategori: m['id_kategori'] as int,
+        lokasi: m['lokasi'] as String,
+        keterangan: m['keterangan'] as String,
+        solusiDiharapkan: m['solusi_diharapkan'] as String?,
+        status: m['status'] as String,
+        progress: (m['progress'] as num?)?.toInt() ?? 0,
+        prioritas: m['prioritas'] as String? ?? 'normal',
+        slaDeadline: m['sla_deadline'] != null ? DateTime.parse(m['sla_deadline'] as String) : null,
+        assignedTo: m['assigned_to'] as String?,
+        createdAt: DateTime.parse(m['created_at'] as String),
+        updatedAt: m['updated_at'] != null ? DateTime.parse(m['updated_at'] as String) : null,
+        trackingCode: m['tracking_code'] as String?,
+        namaKategori: m['ket_kategori'] as String?,
+      );
+    }).toList();
+  }
+
+  Future<Map<String, dynamic>> getPetugasDashboardMetrics() async {
+    final res = await supabase.rpc('get_petugas_dashboard_metrics');
+    return Map<String, dynamic>.from(res as Map);
+  }
+
+  Future<void> updateByPetugas(int id, String status, int progress, String? feedback) async {
+    await supabase.rpc('update_aspirasi_by_petugas', params: {
+      'p_id': id,
+      'p_status': status,
+      'p_progress': progress,
+      'p_feedback': feedback,
+    });
   }
 }
 

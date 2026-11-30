@@ -17,8 +17,12 @@ import 'package:learning_flutter/features/admin/detail_admin_page.dart';
 import '../../features/admin/kategori_page.dart';
 import '../../features/admin/users_page.dart';
 import '../../features/admin/settings_page.dart';
+import '../../features/petugas/petugas_dashboard.dart';
+import '../../features/petugas/tasks_page.dart';
+import '../../features/petugas/task_detail_page.dart';
 import '../../shared/widgets/student_shell.dart';
 import '../../shared/widgets/admin_shell.dart';
+import '../../shared/widgets/petugas_shell.dart';
 
 GoRouter createAppRouter(AuthProvider auth) {
   return GoRouter(
@@ -56,6 +60,15 @@ GoRouter createAppRouter(AuthProvider auth) {
           GoRoute(path: '/admin/kategori', builder: (_, _) => const KategoriPage()),
           GoRoute(path: '/admin/users', builder: (_, _) => const UsersPage()),
           GoRoute(path: '/admin/settings', builder: (_, _) => const SettingsPage()),
+        ],
+      ),
+      ShellRoute(
+        builder: (_, _, child) => PetugasShell(child: child),
+        routes: [
+          GoRoute(path: '/petugas', builder: (_, _) => const PetugasDashboard()),
+          GoRoute(path: '/petugas/tasks', builder: (_, _) => const PetugasTasksPage()),
+          GoRoute(path: '/petugas/tasks/:id', builder: (_, s) => PetugasTaskDetailPage(id: int.parse(s.pathParameters['id']!))),
+          GoRoute(path: '/petugas/profile', builder: (_, _) => const SettingsPage()),
         ],
       ),
     ],

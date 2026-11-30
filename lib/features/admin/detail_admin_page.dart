@@ -54,7 +54,7 @@ class _DetailAdminPageState extends State<DetailAdminPage> {
         _fbRepo.listByAspirasi(widget.id),
         _buktiRepo.getAdmin(widget.id),
         _auditRepo.list('aspirasi', widget.id),
-        supabase.from('profiles').select('id, nis, role, siswa(nama)').inFilter('role', ['admin', 'teknisi']),
+        supabase.from('profiles').select('id, nis, role, siswa(nama)').inFilter('role', ['admin', 'petugas']),
       ]);
       final a = results[0] as Aspirasi?;
       if (mounted) {

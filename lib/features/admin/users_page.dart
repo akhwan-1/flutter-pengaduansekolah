@@ -62,6 +62,50 @@ class _UsersPageState extends State<UsersPage> {
     }
   }
 
+  Future<void> _showCreatePetugas() async {
+    final userCtrl = TextEditingController();
+    final namaCtrl = TextEditingController();
+    final passCtrl = TextEditingController();
+    await showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Tambah Petugas'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(controller: userCtrl, decoration: const InputDecoration(labelText: 'Username')),
+            const SizedBox(height: 8),
+            TextField(controller: namaCtrl, decoration: const InputDecoration(labelText: 'Nama')),
+            const SizedBox(height: 8),
+            TextField(controller: passCtrl, obscureText: true, decoration: const InputDecoration(labelText: 'Password')),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Batal')),
+          FilledButton(onPressed: () async {
+            try {
+              await _repo.createPetugasAccount(username: userCtrl.text, nama: namaCtrl.text, password: passCtrl.text);
+              if (ctx.mounted) Navigator.pop(ctx);
+              await _load();
+              if (mounted) Toast.show(context, 'Akun petugas dibuat');
+            } catch (e) {
+              if (mounted) Toast.show(context, friendlyError(e), error: true);
+            }
+          }, child: const Text('Simpan')),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _setAccountStatus(String uid, String status) async {
+    try {
+      await _repo.setAccountStatus(uid, status);
+      await _load();
+    } catch (e) {
+      if (mounted) Toast.show(context, friendlyError(e), error: true);
+    }
+  }
+
   List<Map<String, dynamic>> get _filtered {
     if (_query.isEmpty) return _users;
     final q = _query.toLowerCase();
@@ -81,9 +125,10 @@ class _UsersPageState extends State<UsersPage> {
           PageHeader(
             title: context.tr('usr.title'),
             subtitle: context.tr('usr.subtitle'),
-            actions: [
-              IconButton.filledTonal(onPressed: _load, icon: const Icon(Icons.refresh_rounded), tooltip: context.tr('common.reload')),
-            ],
+           actions: [
+             FilledButton.icon(onPressed: _showCreatePetugas, icon: const Icon(Icons.person_add_rounded, size: 18), label: const Text('Tambah Petugas')),
+             IconButton.filledTonal(onPressed: _load, icon: const Icon(Icons.refresh_rounded), tooltip: context.tr('common.reload')),
+           ],
           ),
           SectionCard(
             padding: const EdgeInsets.all(AppSpacing.lg),

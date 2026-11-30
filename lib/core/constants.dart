@@ -1,6 +1,7 @@
 class AppConstants {
   static const String roleSiswa = 'siswa';
   static const String roleAdmin = 'admin';
+  static const String rolePetugas = 'petugas';
 
   static const String statusMenunggu = 'Menunggu';
   static const String statusDisetujui = 'Disetujui';

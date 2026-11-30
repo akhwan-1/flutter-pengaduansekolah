@@ -72,6 +72,7 @@ class Strings {
     'nav.categories': {'id': 'Kategori', 'en': 'Categories'},
     'nav.users': {'id': 'Pengguna', 'en': 'Users'},
     'nav.settings': {'id': 'Pengaturan', 'en': 'Settings'},
+    'nav.tasks': {'id': 'Tugas', 'en': 'Tasks'},
     'nav.adminPanel': {'id': 'Panel Administrator', 'en': 'Admin Panel'},
     'nav.adminDesc': {'id': 'Kelola aduan sekolah', 'en': 'Manage school complaints'},
 
@@ -537,7 +538,6 @@ class Strings {
     'land.selesai': {'id': 'Selesai', 'en': 'Resolved'},
     'land.allDevices': {'id': 'Semua Perangkat', 'en': 'All Devices'},
     'land.footerTag': {'id': 'Dibuat dengan Flutter & Supabase', 'en': 'Built with Flutter & Supabase'},
-    'land.banner': {'id': 'Baru: Lacak aduan tanpa login + notifikasi real-time + 2 bahasa (ID/EN)', 'en': 'New: Track complaints without login + real-time notifications + 2 languages (ID/EN)'},
     'land.sponsor': {'id': 'Platform resmi pelaporan kerusakan sarana dan prasarana sekolah. Cepat, terdokumentasi, dan transparan.', 'en': 'The official platform for reporting school facility and infrastructure damage. Fast, documented, and transparent.'},
     'land.deviceAll': {'id': 'Semua Perangkat', 'en': 'All Devices'},
     'land.register': {'id': 'Daftar Siswa', 'en': 'Student Sign up'},

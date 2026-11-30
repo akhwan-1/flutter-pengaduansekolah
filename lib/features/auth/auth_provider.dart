@@ -95,6 +95,8 @@ class AuthProvider extends ChangeNotifier {
     try {
       if (role == AppConstants.roleAdmin) {
         await _repo.signInAdmin(id, password);
+      } else if (role == AppConstants.rolePetugas) {
+        await _repo.signInPetugas(id, password);
       } else {
         await _repo.signInSiswa(id, password);
       }
@@ -117,6 +119,9 @@ class AuthProvider extends ChangeNotifier {
 
   Future<bool> signInAdmin(String username, String password) =>
       signIn(role: AppConstants.roleAdmin, id: username, password: password);
+
+  Future<bool> signInPetugas(String username, String password) =>
+      signIn(role: AppConstants.rolePetugas, id: username, password: password);
 
   Future<bool> registerSiswa(String nis, String nama, String kelas, String password) async {
     loading = true; error = null; notifyListeners();
