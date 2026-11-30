@@ -16,7 +16,8 @@ class DetailSiswaPage extends StatefulWidget {
 }
 
 class _DetailSiswaPageState extends State<DetailSiswaPage> {
-  final _repo = SiswaRepository();
+  final _aspRepo = AspirasiRepository();
+  final _siswaRepo = SiswaRepository();
   final _buktiRepo = BuktiRepository();
   final _feedbackRepo = FeedbackRepository();
   final _replyCtrl = TextEditingController();
@@ -41,16 +42,11 @@ class _DetailSiswaPageState extends State<DetailSiswaPage> {
   Future<void> _load() async {
     final nis = context.read<AuthProvider>().profile?['nis'] as String? ?? '';
     try {
-      final results = await Future.wait([
-        _repo.getAspirasiByNis(nis),
-        _repo.getFeedback(widget.id, nis),
-        _buktiRepo.getByAspirasi(widget.id, nis),
-      ]);
-      final list = (results[0] as List?)?.cast<Aspirasi>() ?? const <Aspirasi>[];
-      Aspirasi? a;
-      try { a = list.firstWhere((e) => e.id == widget.id); } catch (_) { a = null; }
-      final fbs = (results[1] as List?)?.cast<UmpanBalik>() ?? const <UmpanBalik>[];
-      final bukti = (results[2] as List?)?.cast<AspirasiBukti>() ?? const <AspirasiBukti>[];
+      final a = await _aspRepo.getById(widget.id);
+      List<UmpanBalik> fbs = const <UmpanBalik>[];
+      List<AspirasiBukti> bukti = const <AspirasiBukti>[];
+      try { fbs = await _siswaRepo.getFeedback(widget.id, nis); } catch (_) {}
+      try { bukti = await _buktiRepo.getByAspirasi(widget.id, nis); } catch (_) {}
       if (mounted) setState(() { _a = a; _fbs = fbs; _bukti = bukti; _loading = false; });
     } catch (e) {
       if (mounted) setState(() => _loading = false);
@@ -65,7 +61,7 @@ class _DetailSiswaPageState extends State<DetailSiswaPage> {
     try {
       await _feedbackRepo.reply(widget.id, text, pengirim: 'siswa');
       _replyCtrl.clear();
-      final fbs = await _repo.getFeedback(widget.id, nis);
+      final fbs = await _siswaRepo.getFeedback(widget.id, nis);
       if (mounted) setState(() => _fbs = fbs);
     } catch (e) {
       if (mounted) Toast.show(context, e.toString(), error: true);

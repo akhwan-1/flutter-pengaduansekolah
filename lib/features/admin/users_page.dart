@@ -29,7 +29,7 @@ class _UsersPageState extends State<UsersPage> {
     setState(() => _loading = true);
     final res = await supabase
         .from('profiles')
-        .select('id,nis,role,account_status,created_at,siswa(nama,kelas)')
+        .select('id,nis,role,account_status,allow_multi_kategori,created_at,siswa(nama,kelas)')
         .order('created_at', ascending: false);
     final list = List<Map<String, dynamic>>.from(res as List);
     for (final u in list) {
@@ -57,6 +57,15 @@ class _UsersPageState extends State<UsersPage> {
       await _repo.rejectSiswa(uid);
       await _load();
       if (mounted) Toast.show(context, context.tr('usr.rejected'));
+    } catch (e) {
+      if (mounted) Toast.show(context, friendlyError(e), error: true);
+    }
+  }
+
+  Future<void> _toggleMulti(String uid, bool current) async {
+    try {
+      await _repo.setPetugasMultiKategori(uid, !current);
+      await _load();
     } catch (e) {
       if (mounted) Toast.show(context, friendlyError(e), error: true);
     }
@@ -281,7 +290,7 @@ class _UsersPageState extends State<UsersPage> {
             ),
           ),
           const SizedBox(width: 12),
-          Expanded(
+           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -291,6 +300,16 @@ class _UsersPageState extends State<UsersPage> {
               ],
             ),
           ),
+          if (role == 'petugas') ...[
+            Row(mainAxisSize: MainAxisSize.min, children: [
+              Text('Multi', style: AppText.muted(context, base: Theme.of(context).textTheme.bodySmall)),
+              Switch(
+                value: u['allow_multi_kategori'] == true,
+                onChanged: (v) => _toggleMulti(u['id'] as String, u['allow_multi_kategori'] == true),
+              ),
+            ]),
+            const SizedBox(width: 8),
+          ],
           _statusChip(context, status),
         ],
       ),

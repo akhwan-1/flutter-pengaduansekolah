@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../core/supabase_client.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../core/errors.dart';
 import '../../core/theme.dart';
 import '../../core/tokens.dart';
@@ -99,13 +100,22 @@ class _FormPageState extends State<FormPage> {
 
   Future<List<String>> _uploadImages(String nis) async {
     final urls = <String>[];
+    final safeNis = nis.trim().isEmpty ? 'anon' : nis.trim().replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');
     for (final img in _images) {
       final bytes = await img.readAsBytes();
       if (bytes.length > 5 * 1024 * 1024) throw Exception('Ukuran foto maksimal 5MB');
       final ext = img.name.split('.').last.toLowerCase();
       if (!['jpg', 'jpeg', 'png', 'webp'].contains(ext)) throw Exception('Format foto tidak didukung');
-      final path = '$nis/${DateTime.now().millisecondsSinceEpoch}_${urls.length}.$ext';
-      await supabase.storage.from('bukti-aspirasi').uploadBinary(path, bytes);
+      final path = '$safeNis/${DateTime.now().millisecondsSinceEpoch}_${urls.length}.$ext';
+      try {
+        await supabase.storage.from('bukti-aspirasi').uploadBinary(
+          path,
+          bytes,
+          fileOptions: FileOptions(contentType: 'image/$ext', upsert: true),
+        );
+      } catch (e) {
+        throw Exception('Upload foto gagal: $e');
+      }
       final url = supabase.storage.from('bukti-aspirasi').getPublicUrl(path);
       urls.add(url);
     }

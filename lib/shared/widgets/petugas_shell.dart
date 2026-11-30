@@ -16,12 +16,14 @@ class PetugasShell extends StatelessWidget {
   static const _items = [
     (Icons.dashboard_rounded, Icons.dashboard_outlined, 'nav.dashboard', '/petugas'),
     (Icons.assignment_rounded, Icons.assignment_outlined, 'nav.tasks', '/petugas/tasks'),
+    (Icons.category_rounded, Icons.category_outlined, 'nav.categories', '/petugas/kategori'),
     (Icons.person_rounded, Icons.person_outline, 'nav.profile', '/petugas/profile'),
   ];
 
   int _index(String loc) {
     if (loc.startsWith('/petugas/tasks')) return 1;
-    if (loc.startsWith('/petugas/profile')) return 2;
+    if (loc.startsWith('/petugas/kategori')) return 2;
+    if (loc.startsWith('/petugas/profile')) return 3;
     return 0;
   }
 

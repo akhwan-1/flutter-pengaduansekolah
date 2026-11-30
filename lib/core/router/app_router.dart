@@ -20,6 +20,7 @@ import '../../features/admin/settings_page.dart';
 import '../../features/petugas/petugas_dashboard.dart';
 import '../../features/petugas/tasks_page.dart';
 import '../../features/petugas/task_detail_page.dart';
+import '../../features/petugas/kategori_page.dart';
 import '../../shared/widgets/student_shell.dart';
 import '../../shared/widgets/admin_shell.dart';
 import '../../shared/widgets/petugas_shell.dart';
@@ -68,6 +69,7 @@ GoRouter createAppRouter(AuthProvider auth) {
           GoRoute(path: '/petugas', builder: (_, _) => const PetugasDashboard()),
           GoRoute(path: '/petugas/tasks', builder: (_, _) => const PetugasTasksPage()),
           GoRoute(path: '/petugas/tasks/:id', builder: (_, s) => PetugasTaskDetailPage(id: int.parse(s.pathParameters['id']!))),
+          GoRoute(path: '/petugas/kategori', builder: (_, _) => const PetugasKategoriPage()),
           GoRoute(path: '/petugas/profile', builder: (_, _) => const SettingsPage()),
         ],
       ),

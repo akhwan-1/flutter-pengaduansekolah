@@ -78,6 +78,22 @@ class AuthRepository {
     }
   }
 
+  Future<List<Kategori>> getPetugasKategori({String? petugasId}) async {
+    final res = await supabase.rpc('get_petugas_kategori', params: {'p_petugas': petugasId});
+    return (res as List).map((e) {
+      final m = Map<String, dynamic>.from(e as Map);
+      return Kategori(id: m['id_kategori'] as int, ket: m['ket_kategori'] as String);
+    }).toList();
+  }
+
+  Future<void> setPetugasKategori(List<int> ids) async {
+    await supabase.rpc('set_petugas_kategori', params: {'p_ids': ids});
+  }
+
+  Future<void> setPetugasMultiKategori(String uid, bool allowed) async {
+    await supabase.rpc('set_petugas_multi_kategori', params: {'p_uid': uid, 'p_allowed': allowed});
+  }
+
   Future<void> signOut() => supabase.auth.signOut();
 
   Future<void> approveSiswa(String uid) async {
