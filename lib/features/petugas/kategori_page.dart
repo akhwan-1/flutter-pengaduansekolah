@@ -4,6 +4,7 @@ import '../../core/l10n/l10n.dart';
 import '../../core/theme.dart';
 import '../../core/tokens.dart';
 import '../../core/errors.dart';
+import '../../core/supabase_client.dart';
 import '../../data/repositories/repositories.dart';
 import '../../data/models/models.dart';
 import '../../features/auth/auth_provider.dart';
@@ -20,6 +21,7 @@ class _PetugasKategoriPageState extends State<PetugasKategoriPage> {
   final _katRepo = KategoriRepository();
   List<Kategori> _kats = [];
   final Set<int> _selected = {};
+  final Set<int> _original = {};
   bool _loading = true;
   bool _saving = false;
   bool _allowMulti = false;
@@ -37,10 +39,13 @@ class _PetugasKategoriPageState extends State<PetugasKategoriPage> {
       _allowMulti = profile?['allow_multi_kategori'] == true;
       final kats = await _katRepo.list();
       final selected = await _authRepo.getPetugasKategori();
-      if (mounted) {
+       if (mounted) {
         setState(() {
           _kats = kats;
           _selected
+            ..clear()
+            ..addAll(selected.map((k) => k.id));
+          _original
             ..clear()
             ..addAll(selected.map((k) => k.id));
           _loading = false;
@@ -52,9 +57,45 @@ class _PetugasKategoriPageState extends State<PetugasKategoriPage> {
   }
 
   Future<void> _save() async {
+    final removed = _original.difference(_selected);
+    if (removed.isNotEmpty) {
+      int openCount = 0;
+      try {
+        final uid = supabase.auth.currentUser?.id;
+        if (uid != null) {
+          final res = await supabase
+              .from('aspirasi')
+              .select('id_aspirasi')
+              .eq('assigned_to', uid)
+              .inFilter('id_kategori', removed.toList())
+              .inFilter('status', ['Menunggu', 'Disetujui', 'Proses']);
+          openCount = (res as List).length;
+        }
+      } catch (_) {}
+      if (openCount > 0 && mounted) {
+        final proceed = await showDialog<bool>(
+          context: context,
+          builder: (_) => AlertDialog(
+            title: const Text('Peringatan'),
+            content: Text(
+              'Anda masih memiliki $openCount aduan aktif pada kategori yang akan dilepas. '
+              'Aduan tersebut tetap ditugaskan ke Anda sampai selesai; kategori baru tidak akan dialihkan ke Anda. Lanjutkan?',
+            ),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(context, false), child: Text(context.tr('util.cancel'))),
+              FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(context.tr('util.save'))),
+            ],
+          ),
+        );
+        if (proceed != true) return;
+      }
+    }
     setState(() => _saving = true);
     try {
       await _authRepo.setPetugasKategori(_selected.toList());
+      _original
+        ..clear()
+        ..addAll(_selected);
       if (mounted) Toast.show(context, 'Kategori tersimpan');
     } catch (e) {
       if (mounted) Toast.show(context, friendlyError(e), error: true);

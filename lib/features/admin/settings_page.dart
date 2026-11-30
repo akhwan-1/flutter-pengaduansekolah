@@ -29,9 +29,14 @@ class SettingsPage extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          PageHeader(title: context.tr('set.title'), subtitle: context.tr('set.profile')),
+           PageHeader(title: context.tr('set.title'), subtitle: context.tr('set.profile')),
 
-          // Appearance
+           if (context.watch<AuthProvider>().role == 'petugas') ...[
+             _PetugasIdentityCard(),
+             const SizedBox(height: AppSpacing.lg),
+           ],
+
+           // Appearance
           SectionCard(
             title: context.tr('set.theme'),
             child: Column(
@@ -107,15 +112,15 @@ class SettingsPage extends StatelessWidget {
               children: [
                 InfoRow(label: context.tr('set.application'), value: context.tr('set.appName')),
                 const InfoRow(label: 'Versi', value: '1.0.0'),
-                const InfoRow(label: 'Backend', value: 'Supabase'),
-                const InfoRow(label: 'Framework', value: 'Flutter Web'),
               ],
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
 
-          const _AuditSection(),
-          const SizedBox(height: AppSpacing.lg),
+           if (context.read<AuthProvider>().role == 'admin') ...[
+             const _AuditSection(),
+             const SizedBox(height: AppSpacing.lg),
+           ],
 
           // Account
           SectionCard(
@@ -146,6 +151,80 @@ class SettingsPage extends StatelessWidget {
           const SizedBox(height: AppSpacing.xxl),
         ],
       ),
+    );
+  }
+}
+
+class _PetugasIdentityCard extends StatefulWidget {
+  const _PetugasIdentityCard();
+  @override
+  State<_PetugasIdentityCard> createState() => _PetugasIdentityCardState();
+}
+
+class _PetugasIdentityCardState extends State<_PetugasIdentityCard> {
+  final _authRepo = AuthRepository();
+  final _aspRepo = AspirasiRepository();
+  List<Kategori> _kats = [];
+  Map<String, dynamic> _metrics = const {};
+  bool _loading = true;
+
+  @override
+  void initState() { super.initState(); _load(); }
+
+  Future<void> _load() async {
+    try {
+      final kats = await _authRepo.getPetugasKategori();
+      final m = await _aspRepo.getPetugasDashboardMetrics();
+      if (mounted) setState(() { _kats = kats; _metrics = m; _loading = false; });
+    } catch (_) { if (mounted) setState(() => _loading = false); }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final auth = context.watch<AuthProvider>();
+    final p = auth.profile ?? const <String, dynamic>{};
+    final nama = (p['nama'] as String?) ?? '-';
+    return SectionCard(
+      title: context.tr('prof.title'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(nama, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+          const SizedBox(height: 4),
+          Text('Petugas', style: AppText.muted(context)),
+          const SizedBox(height: AppSpacing.md),
+          if (_loading)
+            const Padding(padding: EdgeInsets.symmetric(vertical: 8), child: Center(child: CircularProgressIndicator()))
+          else ...[
+            Wrap(
+              spacing: 8, runSpacing: 8,
+              children: _kats.isEmpty
+                  ? [Chip(label: Text(context.tr('common.none')))]
+                  : _kats.map((k) => Chip(label: Text(k.ket))).toList(),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Wrap(
+              spacing: AppSpacing.lg, runSpacing: AppSpacing.sm,
+              children: [
+                _stat(context, 'Ditugaskan', _metrics['assigned']),
+                _stat(context, 'Diproses', _metrics['proses']),
+                _stat(context, 'Selesai', _metrics['selesai']),
+                _stat(context, 'Lewat SLA', _metrics['overdue']),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _stat(BuildContext context, String label, Object? v) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text('${v ?? 0}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: AppColors.primary)),
+        Text(label, style: AppText.caption(context)),
+      ],
     );
   }
 }

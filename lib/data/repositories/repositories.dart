@@ -419,13 +419,13 @@ class BuktiRepository {
 }
 
 class NotifikasiRepository {
-  Future<List<Notifikasi>> list(String nis) async {
-    final res = await supabase.rpc('get_notifikasi', params: {'p_nis': nis.trim()});
+  Future<List<Notifikasi>> list(String? nis) async {
+    final res = await supabase.rpc('get_notifikasi', params: {'p_nis': nis?.trim()});
     return (res as List).map((e) => Notifikasi.fromMap(Map<String, dynamic>.from(e as Map))).toList();
   }
 
-  Future<void> markRead(int id, String nis) async {
-    await supabase.rpc('mark_notifikasi_read', params: {'p_id': id, 'p_nis': nis.trim()});
+  Future<void> markRead(int id, String? nis) async {
+    await supabase.rpc('mark_notifikasi_read', params: {'p_id': id, 'p_nis': nis?.trim()});
   }
 }
 

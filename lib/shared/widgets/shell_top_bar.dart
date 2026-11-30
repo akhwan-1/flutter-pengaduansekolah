@@ -230,6 +230,7 @@ class _NotificationBellState extends State<NotificationBell> {
   Timer? _timer;
 
   String? get _nis => context.read<AuthProvider>().profile?['nis'] as String?;
+  String get _role => context.read<AuthProvider>().role;
 
   @override
   void initState() {
@@ -246,9 +247,10 @@ class _NotificationBellState extends State<NotificationBell> {
 
   Future<void> _load() async {
     final nis = _nis;
-    if (nis == null || nis.isEmpty) return;
+    final role = _role;
+    if ((nis == null || nis.isEmpty) && role != 'admin') return;
     try {
-      final list = await _repo.list(nis);
+      final list = await _repo.list((nis == null || nis.isEmpty) ? null : nis);
       if (mounted) setState(() => _items = list);
     } catch (_) {}
   }
@@ -258,12 +260,26 @@ class _NotificationBellState extends State<NotificationBell> {
   @override
   Widget build(BuildContext context) {
     final nis = _nis;
-    if (nis == null || nis.isEmpty) return const SizedBox.shrink();
+    final role = _role;
+    if ((nis == null || nis.isEmpty) && role != 'admin') return const SizedBox.shrink();
     return PopupMenuButton<int>(
       tooltip: context.tr('util.notifications'),
       onSelected: (id) async {
-        await _repo.markRead(id, nis);
-        if (context.mounted) context.go(widget.profileRoute);
+        final n = _items.where((e) => e.id == id).cast<Notifikasi?>().firstWhere((e) => true, orElse: () => null);
+        await _repo.markRead(id, (nis == null || nis.isEmpty) ? null : nis);
+        if (context.mounted) {
+          final aid = n?.aspirasiId;
+          String route;
+          if (role == 'admin') {
+            route = aid != null ? '/admin/complaints/$aid' : '/admin/complaints';
+          } else if (role == 'petugas') {
+            route = aid != null ? '/petugas/tasks/$aid' : '/petugas/tasks';
+          } else {
+            final enc = Uri.encodeComponent(nis ?? '');
+            route = aid != null ? '/app/complaints/$aid?nis=$enc' : '/app/complaints';
+          }
+          context.go(route);
+        }
         _load();
       },
       itemBuilder: (_) {
