@@ -291,6 +291,7 @@ class Strings {
     'det.progress': {'id': 'Progres', 'en': 'Progress'},
     'det.evidence': {'id': 'Bukti Foto', 'en': 'Evidence Photos'},
     'det.conversation': {'id': 'Percakapan', 'en': 'Conversation'},
+    'det.thread': {'id': 'Percakapan', 'en': 'Thread'},
     'det.noFeedback': {'id': 'Belum ada feedback', 'en': 'No response yet'},
     'det.waitingAdmin': {'id': 'Menunggu tanggapan admin', 'en': 'Waiting for admin reply'},
     'det.reply': {'id': 'Tulis balasan…', 'en': 'Write a reply…'},

@@ -156,12 +156,12 @@ class AuditLog {
   final DateTime createdAt;
   AuditLog({required this.id, required this.entity, required this.entityId, required this.action, this.actor, this.detail, required this.createdAt});
   factory AuditLog.fromMap(Map<String, dynamic> m) => AuditLog(
-        id: m['id'] as int,
-        entity: m['entity'] as String,
-        entityId: m['entity_id'] as int,
-        action: m['action'] as String,
+        id: (m['id'] as num?)?.toInt() ?? 0,
+        entity: (m['entity'] as String?) ?? '',
+        entityId: (m['entity_id'] as num?)?.toInt() ?? 0,
+        action: (m['action'] as String?) ?? '',
         actor: m['actor'] as String?,
         detail: m['detail'] == null ? null : Map<String, dynamic>.from(m['detail'] as Map),
-        createdAt: DateTime.parse(m['created_at'] as String),
+        createdAt: DateTime.parse(m['created_at'].toString()),
       );
 }

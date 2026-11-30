@@ -49,25 +49,29 @@ class _DetailAdminPageState extends State<DetailAdminPage> {
 
   Future<void> _load() async {
     try {
-      final results = await Future.wait([
-        _aspRepo.getById(widget.id),
-        _fbRepo.listByAspirasi(widget.id),
-        _buktiRepo.getAdmin(widget.id),
-        _auditRepo.list('aspirasi', widget.id),
-        supabase.from('profiles').select('id, nis, role, siswa(nama)').inFilter('role', ['admin', 'petugas']),
-      ]);
-      final a = results[0] as Aspirasi?;
+      final a = await _aspRepo.getById(widget.id);
+      List<UmpanBalik> fbs = const <UmpanBalik>[];
+      List<AspirasiBukti> bukti = const <AspirasiBukti>[];
+      List<AuditLog> audit = const <AuditLog>[];
+      List<Map<String, dynamic>> teknisi = const <Map<String, dynamic>>[];
+      try { fbs = await _fbRepo.listByAspirasi(widget.id); } catch (_) {}
+      try { bukti = await _buktiRepo.getAdmin(widget.id); } catch (_) {}
+      try { audit = await _auditRepo.list('aspirasi', widget.id); } catch (_) {}
+      try {
+        final rows = await supabase.from('profiles').select('id, nis, role, siswa(nama)').inFilter('role', ['admin', 'petugas']);
+        teknisi = List<Map<String, dynamic>>.from((rows as List?) ?? const []);
+        for (final t in teknisi) {
+          final s = t['siswa'];
+          if (s is Map) t['nama'] = (t['nama'] as String?) ?? s['nama'] as String?;
+        }
+      } catch (_) {}
       if (mounted) {
         setState(() {
           _a = a;
-          _fbs = (results[1] as List?)?.cast<UmpanBalik>() ?? const <UmpanBalik>[];
-          _bukti = (results[2] as List?)?.cast<AspirasiBukti>() ?? const <AspirasiBukti>[];
-          _audit = (results[3] as List?)?.cast<AuditLog>() ?? const <AuditLog>[];
-          _teknisi = List<Map<String, dynamic>>.from((results[4] as List?) ?? const []);
-          for (final t in _teknisi) {
-            final s = t['siswa'];
-            if (s is Map) t['nama'] = (t['nama'] as String?) ?? s['nama'] as String?;
-          }
+          _fbs = fbs;
+          _bukti = bukti;
+          _audit = audit;
+          _teknisi = teknisi;
           if (a != null) {
             _status = a.status;
             _progress = a.progress;
@@ -78,8 +82,8 @@ class _DetailAdminPageState extends State<DetailAdminPage> {
           _loading = false;
         });
       }
-    } catch (_) {
-      if (mounted) setState(() => _loading = false);
+    } catch (e) {
+      if (mounted) setState(() { _loading = false; });
     }
   }
 
