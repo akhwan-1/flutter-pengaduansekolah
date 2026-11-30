@@ -26,6 +26,7 @@ class _DetailSiswaPageState extends State<DetailSiswaPage> {
   List<AspirasiBukti> _bukti = [];
   bool _loading = true;
   bool _sending = false;
+  String? _error;
 
   @override
   void initState() {
@@ -42,14 +43,18 @@ class _DetailSiswaPageState extends State<DetailSiswaPage> {
   Future<void> _load() async {
     final nis = context.read<AuthProvider>().profile?['nis'] as String? ?? '';
     try {
-      final a = await _aspRepo.getById(widget.id);
+      Aspirasi? a = await _aspRepo.getById(widget.id);
+      if (a == null && nis.isNotEmpty) {
+        final list = await _siswaRepo.getAspirasiByNis(nis);
+        try { a = list.firstWhere((e) => e.id == widget.id); } catch (_) { a = null; }
+      }
       List<UmpanBalik> fbs = const <UmpanBalik>[];
       List<AspirasiBukti> bukti = const <AspirasiBukti>[];
       try { fbs = await _siswaRepo.getFeedback(widget.id, nis); } catch (_) {}
       try { bukti = await _buktiRepo.getByAspirasi(widget.id, nis); } catch (_) {}
-      if (mounted) setState(() { _a = a; _fbs = fbs; _bukti = bukti; _loading = false; });
+      if (mounted) setState(() { _a = a; _fbs = fbs; _bukti = bukti; _loading = false; _error = null; });
     } catch (e) {
-      if (mounted) setState(() => _loading = false);
+      if (mounted) setState(() { _loading = false; _error = e.toString(); });
     }
   }
 
@@ -93,7 +98,12 @@ class _DetailSiswaPageState extends State<DetailSiswaPage> {
           children: [
             PageHeader(title: context.tr('det.title')),
             SectionCard(
-              child: EmptyState(title: context.tr('common.notFound'), subtitle: context.tr('det.deleted'), icon: Icons.search_off),
+              child: EmptyState(
+                title: context.tr('common.notFound'),
+                subtitle: _error ?? '${context.tr('det.deleted')} (ID ${widget.id})',
+                icon: Icons.search_off,
+                action: OutlinedButton(onPressed: _load, child: Text(context.tr('common.reload'))),
+              ),
             ),
           ],
         ),
