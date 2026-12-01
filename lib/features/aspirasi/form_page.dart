@@ -36,7 +36,6 @@ class _FormPageState extends State<FormPage> {
   String? _nisError;
   final List<XFile> _images = [];
   final _picker = ImagePicker();
-  bool _anonymous = false;
   List<Map<String, dynamic>> _similar = [];
   Timer? _similarTimer;
 
@@ -124,7 +123,7 @@ class _FormPageState extends State<FormPage> {
 
   Future<void> _submit() async {
     final nis = _nis.text.trim();
-    if (!_anonymous && _nama == null) {
+    if (_nama == null) {
       Toast.show(context, context.tr('form.verifyFirst'), error: true);
       return;
     }
@@ -134,23 +133,15 @@ class _FormPageState extends State<FormPage> {
     }
     setState(() => _saving = true);
     try {
-      final urls = await _uploadImages(nis.isEmpty ? 'anon' : nis);
-      final id = _anonymous
-          ? await _repo.submitAspirasiAnon(
-              idKategori: _selectedKat!,
-              lokasi: _lokasi.text.trim(),
-              keterangan: _ket.text.trim(),
-              solusiDiharapkan: _solusi.text.trim().isEmpty ? null : _solusi.text.trim(),
-              bukti: urls.isEmpty ? null : urls,
-            )
-          : await _repo.submitAspirasi(
-              nis: nis,
-              idKategori: _selectedKat!,
-              lokasi: _lokasi.text.trim(),
-              keterangan: _ket.text.trim(),
-              solusiDiharapkan: _solusi.text.trim().isEmpty ? null : _solusi.text.trim(),
-              bukti: urls.isEmpty ? null : urls,
-            );
+      final urls = await _uploadImages(nis);
+      final id = await _repo.submitAspirasi(
+        nis: nis,
+        idKategori: _selectedKat!,
+        lokasi: _lokasi.text.trim(),
+        keterangan: _ket.text.trim(),
+        solusiDiharapkan: _solusi.text.trim().isEmpty ? null : _solusi.text.trim(),
+        bukti: urls.isEmpty ? null : urls,
+      );
        if (!mounted) return;
       final aspirasi = await _repo.getAspirasiById(id);
       final code = aspirasi?.trackingCode;
@@ -285,22 +276,7 @@ class _FormPageState extends State<FormPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          decoration: BoxDecoration(
-            color: AppColors.primary.withValues(alpha: 0.05),
-            borderRadius: AppRadius.rMd,
-            border: Border.all(color: AppColors.primary.withValues(alpha: 0.15)),
-          ),
-          child: SwitchListTile(
-            contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-            title: Text(context.tr('form.anonTitle'), style: TextStyle(fontWeight: FontWeight.w600)),
-            subtitle: Text(context.tr('form.anonSub'), style: TextStyle(fontSize: 12)),
-            value: _anonymous,
-            onChanged: (v) => setState(() => _anonymous = v),
-          ),
-        ),
-        if (!_anonymous) ...[
-          const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.lg),
           if (_nis.text.isEmpty)
             TextField(
               controller: _nis,
@@ -350,10 +326,9 @@ class _FormPageState extends State<FormPage> {
                 Expanded(child: Text('${_nama ?? '-'} - ${context.tr('reg.kelas')}: ${_kelas ?? '-'}', style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.success))),
               ]),
             ),
-          ],
-        ],
-      ],
-    );
+           ],
+       ],
+     );
   }
 
   Widget _detailSection(BuildContext context) {

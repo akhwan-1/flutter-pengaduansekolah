@@ -236,6 +236,8 @@ class AspirasiRepository {
         updatedAt: m['updated_at'] != null ? DateTime.parse(m['updated_at'] as String) : null,
         trackingCode: m['tracking_code'] as String?,
         namaKategori: m['ket_kategori'] as String?,
+        isHelper: (m['is_helper'] as bool?) ?? false,
+        bantuanStatus: m['bantuan_status'] as String?,
       );
     }).toList();
   }
@@ -243,6 +245,23 @@ class AspirasiRepository {
   Future<Map<String, dynamic>> getPetugasDashboardMetrics() async {
     final res = await supabase.rpc('get_petugas_dashboard_metrics');
     return Map<String, dynamic>.from(res as Map);
+  }
+
+  Future<int> requestPetugasBantuan(int id, String petugasUid, String? catatan) async {
+    final res = await supabase.rpc('request_petugas_bantuan', params: {
+      'p_id': id,
+      'p_petugas': petugasUid,
+      'p_catatan': catatan,
+    });
+    return (res as num).toInt();
+  }
+
+  Future<void> respondPetugasBantuan(int bantuanId, bool accept) async {
+    await supabase.rpc('respond_petugas_bantuan', params: {'p_bantuan_id': bantuanId, 'p_accept': accept});
+  }
+
+  Future<void> endPetugasBantuan(int bantuanId) async {
+    await supabase.rpc('end_petugas_bantuan', params: {'p_bantuan_id': bantuanId});
   }
 
   Future<void> updateByPetugas(int id, String status, int progress, String? feedback) async {
@@ -348,23 +367,6 @@ class SiswaRepository {
     }).toList();
   }
 
-  Future<int> submitAspirasiAnon({
-    required int idKategori,
-    required String lokasi,
-    required String keterangan,
-    String? solusiDiharapkan,
-    List<String>? bukti,
-  }) async {
-    final res = await supabase.rpc('submit_aspirasi_anon', params: {
-      'p_id_kategori': idKategori,
-      'p_lokasi': lokasi.trim(),
-      'p_keterangan': keterangan.trim(),
-      'p_solusi_diharapkan': solusiDiharapkan,
-      'p_bukti': bukti,
-    });
-    return (res as num).toInt();
-  }
-
   Future<List<UmpanBalik>> getFeedback(int idAspirasi, String nis) async {
     final res = await supabase.rpc('get_feedback_by_aspirasi', params: {'p_id_aspirasi': idAspirasi, 'p_nis': nis.trim()});
     return (res as List).map((e) {
@@ -426,6 +428,10 @@ class NotifikasiRepository {
 
   Future<void> markRead(int id, String? nis) async {
     await supabase.rpc('mark_notifikasi_read', params: {'p_id': id, 'p_nis': nis?.trim()});
+  }
+
+  Future<void> markAllRead(String? nis) async {
+    await supabase.rpc('mark_all_notifikasi_read', params: {'p_nis': nis?.trim()});
   }
 }
 

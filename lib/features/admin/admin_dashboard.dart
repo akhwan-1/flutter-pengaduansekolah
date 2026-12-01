@@ -265,7 +265,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
                                 Text('#${a.id} • ${a.keterangan}', maxLines: 1, overflow: TextOverflow.ellipsis,
                                     style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
                                 const SizedBox(height: 2),
-                                Text('${a.namaSiswa ?? a.nis} • ${a.namaKategori ?? '-'}',
+                                Text('${a.namaSiswa ?? (a.nis.isEmpty ? '-' : a.nis)} • ${a.namaKategori ?? '-'}',
                                     maxLines: 1, overflow: TextOverflow.ellipsis,
                                     style: AppText.muted(context, base: Theme.of(context).textTheme.bodySmall)),
                               ],

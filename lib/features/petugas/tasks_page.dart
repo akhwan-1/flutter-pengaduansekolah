@@ -84,14 +84,22 @@ class _PetugasTasksPageState extends State<PetugasTasksPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(children: [
-                        Text(a.trackingCode ?? '#${a.id}', style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.primary)),
-                        const Spacer(),
+                         Text(a.trackingCode ?? '#${a.id}', style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.primary)),
+                         if (a.isHelper) ...[
+                           const SizedBox(width: 8),
+                           Container(
+                             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                             decoration: BoxDecoration(color: AppColors.warning.withValues(alpha: 0.15), borderRadius: AppRadius.rPill),
+                             child: Text(a.bantuanStatus == 'menunggu' ? 'Diminta bantuan' : 'Membantu', style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: AppColors.warning)),
+                           ),
+                         ],
+                         const Spacer(),
                         StatusBadge(status: a.status),
                       ]),
                       const SizedBox(height: 8),
                       Text(a.keterangan, maxLines: 2, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
                       const SizedBox(height: 4),
-                      Text('${a.namaSiswa ?? a.nis} • ${a.namaKategori ?? '-'} • ${a.lokasi}', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.muted(context, base: Theme.of(context).textTheme.bodySmall)),
+                       Text('${a.namaSiswa ?? (a.nis.isEmpty ? '-' : a.nis)} • ${a.namaKategori ?? '-'} • ${a.lokasi}', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.muted(context, base: Theme.of(context).textTheme.bodySmall)),
                       const SizedBox(height: 12),
                       Row(children: [
                         Expanded(child: ClipRRect(borderRadius: AppRadius.rPill, child: LinearProgressIndicator(value: a.progress / 100, minHeight: 6))),

@@ -218,6 +218,7 @@ class Strings {
     'common.submitAnyway': {'id': 'Tetap kirim', 'en': 'Submit anyway'},
     'common.draftRestored': {'id': 'Draf dipulihkan', 'en': 'Draft restored'},
     'common.noNotifications': {'id': 'Belum ada notifikasi', 'en': 'No notifications yet'},
+    'notif.markAll': {'id': 'Tandai semua dibaca', 'en': 'Mark all as read'},
     'common.overdue': {'id': 'Lewat batas', 'en': 'Overdue'},
     'common.onTrack': {'id': 'Aman', 'en': 'On track'},
     'common.slaDue': {'id': 'Batas penyelesaian', 'en': 'Resolution due'},
@@ -396,8 +397,6 @@ class Strings {
     'form.descPlaceholder': {'id': 'Jelaskan kerusakan yang terjadi...', 'en': 'Describe the damage...'},
     'form.categoryLabel': {'id': 'Kategori *', 'en': 'Category *'},
     'form.remarkLabel': {'id': 'Keterangan *', 'en': 'Description *'},
-    'form.anonTitle': {'id': 'Lapor sebagai anonim', 'en': 'Report anonymously'},
-    'form.anonSub': {'id': 'Identitas tidak ditampilkan pada aduan', 'en': 'Identity is not shown on the complaint'},
     'form.completeFields': {'id': 'Lengkapi kategori, lokasi, dan keterangan', 'en': 'Fill in category, location, and description'},
     'form.viewStatus': {'id': 'Lihat Status', 'en': 'View status'},
     'form.locationLabel': {'id': 'Lokasi *', 'en': 'Location *'},
@@ -419,6 +418,7 @@ class Strings {
     // ── Detail aduan siswa (lengkap) ──────────────────────────────
     'det.replyPlaceholder': {'id': 'Tulis balasan…', 'en': 'Write a reply…'},
     'det.byAdmin': {'id': 'Admin', 'en': 'Admin'},
+    'det.byPetugas': {'id': 'Petugas', 'en': 'Staff'},
     'common.system': {'id': 'Sistem', 'en': 'System'},
     'det.byYou': {'id': 'Kamu', 'en': 'You'},
 

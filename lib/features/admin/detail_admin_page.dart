@@ -7,6 +7,7 @@ import '../../core/tokens.dart';
 import '../../data/repositories/repositories.dart';
 import '../../data/models/models.dart';
 import '../../shared/widgets/components.dart';
+import '../../shared/widgets/thread_section.dart';
 import '../../core/supabase_client.dart';
 
 class DetailAdminPage extends StatefulWidget {
@@ -18,11 +19,9 @@ class DetailAdminPage extends StatefulWidget {
 
 class _DetailAdminPageState extends State<DetailAdminPage> {
   final _aspRepo = AspirasiRepository();
-  final _fbRepo = FeedbackRepository();
   final _buktiRepo = BuktiRepository();
   final _auditRepo = AuditRepository();
   Aspirasi? _a;
-  List<UmpanBalik> _fbs = [];
   List<AspirasiBukti> _bukti = [];
   List<AuditLog> _audit = [];
   bool _loading = true;
@@ -33,7 +32,6 @@ class _DetailAdminPageState extends State<DetailAdminPage> {
   DateTime? _slaDeadline;
   String? _selectedTeknisi;
   List<Map<String, dynamic>> _teknisi = [];
-  final _feedback = TextEditingController();
 
   @override
   void initState() {
@@ -43,18 +41,15 @@ class _DetailAdminPageState extends State<DetailAdminPage> {
 
   @override
   void dispose() {
-    _feedback.dispose();
     super.dispose();
   }
 
   Future<void> _load() async {
     try {
       final a = await _aspRepo.getById(widget.id);
-      List<UmpanBalik> fbs = const <UmpanBalik>[];
       List<AspirasiBukti> bukti = const <AspirasiBukti>[];
       List<AuditLog> audit = const <AuditLog>[];
       List<Map<String, dynamic>> teknisi = const <Map<String, dynamic>>[];
-      try { fbs = await _fbRepo.listByAspirasi(widget.id); } catch (_) {}
       try { bukti = await _buktiRepo.getAdmin(widget.id); } catch (_) {}
       try { audit = await _auditRepo.list('aspirasi', widget.id); } catch (_) {}
       try {
@@ -67,9 +62,8 @@ class _DetailAdminPageState extends State<DetailAdminPage> {
       } catch (_) {}
       if (mounted) {
         setState(() {
-          _a = a;
-          _fbs = fbs;
-          _bukti = bukti;
+           _a = a;
+           _bukti = bukti;
           _audit = audit;
           _teknisi = teknisi;
           if (a != null) {
@@ -91,10 +85,6 @@ class _DetailAdminPageState extends State<DetailAdminPage> {
     setState(() => _saving = true);
     try {
       await _aspRepo.updateStatus(widget.id, _status, _progress);
-      if (_feedback.text.trim().isNotEmpty) {
-        await _fbRepo.create(widget.id, _feedback.text.trim());
-        _feedback.clear();
-      }
       await _load();
       if (mounted) Toast.show(context, context.tr('adet.saved'));
     } catch (e) {
@@ -138,7 +128,7 @@ class _DetailAdminPageState extends State<DetailAdminPage> {
         children: [
           PageHeader(
             title: '${context.tr('adet.title')} #${a.trackingCode ?? a.id}',
-            subtitle: '${a.namaSiswa ?? a.nis} • ${a.namaKategori ?? '-'} • ${a.lokasi}',
+            subtitle: '${a.namaSiswa ?? (a.nis.isEmpty ? '-' : a.nis)} • ${a.namaKategori ?? '-'} • ${a.lokasi}',
             actions: [StatusBadge(status: a.status)],
           ),
           LayoutBuilder(
@@ -195,7 +185,7 @@ class _DetailAdminPageState extends State<DetailAdminPage> {
         children: [
           Text(a.keterangan, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800, height: 1.3)),
           const SizedBox(height: AppSpacing.xl),
-          InfoRow(label: context.tr('det.student'), value: a.namaSiswa ?? a.nis),
+          InfoRow(label: context.tr('det.student'), value: a.namaSiswa ?? (a.nis.isEmpty ? '-' : a.nis)),
           InfoRow(label: context.tr('det.category'), value: a.namaKategori ?? '-'),
           InfoRow(label: context.tr('det.location'), value: a.lokasi),
           InfoRow(label: context.tr('det.priority'), value: a.prioritas),
@@ -215,29 +205,13 @@ class _DetailAdminPageState extends State<DetailAdminPage> {
 
   Widget _feedbackCard(BuildContext context) {
     return SectionCard(
-      title: context.tr('adet.historyFeedback'),
-      child: _fbs.isEmpty
-          ? EmptyState(title: context.tr('adet.noFeedback'), icon: Icons.chat_bubble_outline)
-          : Column(
-              children: _fbs.map((f) => Container(
-                width: double.infinity,
-                margin: const EdgeInsets.only(bottom: AppSpacing.md),
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.05),
-                  borderRadius: AppRadius.rMd,
-                  border: Border.all(color: AppColors.primary.withValues(alpha: 0.15)),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('${context.tr('det.byAdmin')} - ${_date(f.createdAt)}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.primary)),
-                    const SizedBox(height: 6),
-                    Text(f.isi, style: const TextStyle(height: 1.5)),
-                  ],
-                ),
-              )).toList(),
-            ),
+      title: context.tr('det.thread'),
+      child: ThreadSection(
+        aspirasiId: widget.id,
+        ownPengirim: 'admin',
+        replyPengirim: 'admin',
+        canReply: true,
+      ),
     );
   }
 
@@ -286,16 +260,7 @@ class _DetailAdminPageState extends State<DetailAdminPage> {
             label: '$_progress%',
             onChanged: (v) => setState(() => _progress = v.round()),
           ),
-          const SizedBox(height: AppSpacing.sm),
-          TextField(
-            controller: _feedback,
-            maxLines: 3,
-            decoration: InputDecoration(
-              labelText: context.tr('adet.feedbackSol'),
-              hintText: context.tr('adet.replyPlaceholder'),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.lg),
+           const SizedBox(height: AppSpacing.lg),
           SizedBox(
             height: 46,
             child: FilledButton.icon(

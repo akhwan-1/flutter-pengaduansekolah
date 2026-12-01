@@ -199,7 +199,7 @@ class _ComplaintsPageState extends State<ComplaintsPage> {
                       child: Row(
                         children: [
                           _cell(Text(a.trackingCode ?? '#${a.id}', style: const TextStyle(fontWeight: FontWeight.w700)), 1),
-                          _cell(Text(a.namaSiswa ?? a.nis, maxLines: 1, overflow: TextOverflow.ellipsis), 3),
+                          _cell(Text(a.namaSiswa ?? (a.nis.isEmpty ? '-' : a.nis), maxLines: 1, overflow: TextOverflow.ellipsis), 3),
                           _cell(Text(a.namaKategori ?? '-', maxLines: 1, overflow: TextOverflow.ellipsis), 2),
                           _cell(Text(a.lokasi, maxLines: 1, overflow: TextOverflow.ellipsis), 3),
                           _cell(StatusBadge(status: a.status), 2),
@@ -285,7 +285,7 @@ class _ComplaintsPageState extends State<ComplaintsPage> {
                 Text(a.keterangan, maxLines: 2, overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
                 const SizedBox(height: 4),
-                Text('${a.namaSiswa ?? a.nis} • ${a.namaKategori ?? '-'} • ${a.lokasi}',
+                Text('${a.namaSiswa ?? (a.nis.isEmpty ? '-' : a.nis)} • ${a.namaKategori ?? '-'} • ${a.lokasi}',
                     maxLines: 1, overflow: TextOverflow.ellipsis,
                     style: AppText.muted(context, base: Theme.of(context).textTheme.bodySmall)),
                 const SizedBox(height: 12),

@@ -96,7 +96,17 @@ class _StatusPageState extends State<StatusPage> {
                   },
                 ),
         ),
-        actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text(context.tr('util.close')))],
+         actions: [
+           if (_notifs.any((n) => !n.dibaca))
+             TextButton(
+               onPressed: () async {
+                 await _notifRepo.markAllRead(_nisCtrl.text.trim());
+                 setState(() => _notifs = _notifs.map((n) => Notifikasi(id: n.id, nis: n.nis, judul: n.judul, isi: n.isi, dibaca: true, createdAt: n.createdAt, aspirasiId: n.aspirasiId, tipe: n.tipe)).toList());
+               },
+               child: Text(context.tr('notif.markAll')),
+             ),
+           TextButton(onPressed: () => Navigator.pop(context), child: Text(context.tr('util.close'))),
+         ],
       ),
     );
   }

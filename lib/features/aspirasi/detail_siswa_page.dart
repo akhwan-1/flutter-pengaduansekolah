@@ -8,6 +8,7 @@ import '../../core/l10n/l10n.dart';
 import '../../core/theme.dart';
 import '../../core/tokens.dart';
 import '../../shared/widgets/components.dart';
+import '../../shared/widgets/thread_section.dart';
 
 class DetailSiswaPage extends StatefulWidget {
   final int id;
@@ -20,13 +21,9 @@ class _DetailSiswaPageState extends State<DetailSiswaPage> {
   final _aspRepo = AspirasiRepository();
   final _siswaRepo = SiswaRepository();
   final _buktiRepo = BuktiRepository();
-  final _feedbackRepo = FeedbackRepository();
-  final _replyCtrl = TextEditingController();
   Aspirasi? _a;
-  List<UmpanBalik> _fbs = [];
   List<AspirasiBukti> _bukti = [];
   bool _loading = true;
-  bool _sending = false;
   String? _error;
 
   @override
@@ -37,7 +34,6 @@ class _DetailSiswaPageState extends State<DetailSiswaPage> {
 
   @override
   void dispose() {
-    _replyCtrl.dispose();
     super.dispose();
   }
 
@@ -53,33 +49,14 @@ class _DetailSiswaPageState extends State<DetailSiswaPage> {
         final list = await _siswaRepo.getAspirasiByNis(nis);
         try { a = list.firstWhere((e) => e.id == widget.id); } catch (_) { a = null; }
       }
-      List<UmpanBalik> fbs = const <UmpanBalik>[];
-      List<AspirasiBukti> bukti = const <AspirasiBukti>[];
-      try { fbs = await _siswaRepo.getFeedback(widget.id, nis); } catch (_) {}
+          List<AspirasiBukti> bukti = const <AspirasiBukti>[];
       try { bukti = await _buktiRepo.getByAspirasi(widget.id, nis); } catch (_) {}
-      if (mounted) setState(() { _a = a; _fbs = fbs; _bukti = bukti; _loading = false; _error = null; });
+      if (mounted) setState(() { _a = a; _bukti = bukti; _loading = false; _error = null; });
     } catch (e) {
       if (mounted) setState(() { _loading = false; _error = e.toString(); });
     }
   }
 
-  Future<void> _sendReply() async {
-    final text = _replyCtrl.text.trim();
-    if (text.isEmpty) return;
-    String nis = context.read<AuthProvider>().profile?['nis'] as String? ?? '';
-    try { nis = GoRouterState.of(context).uri.queryParameters['nis'] ?? nis; } catch (_) {}
-    setState(() => _sending = true);
-    try {
-      await _feedbackRepo.reply(widget.id, text, pengirim: 'siswa');
-      _replyCtrl.clear();
-      final fbs = await _siswaRepo.getFeedback(widget.id, nis);
-      if (mounted) setState(() => _fbs = fbs);
-    } catch (e) {
-      if (mounted) Toast.show(context, e.toString(), error: true);
-    } finally {
-      if (mounted) setState(() => _sending = false);
-    }
-  }
 
   String _date(DateTime d) => '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
 
@@ -200,58 +177,13 @@ class _DetailSiswaPageState extends State<DetailSiswaPage> {
 
           SectionCard(
             title: context.tr('det.thread'),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (_fbs.isEmpty)
-                  EmptyState(title: context.tr('adet.noFeedback'), subtitle: context.tr('det.adminWillReply'), icon: Icons.chat_bubble_outline)
-                else
-                  ..._fbs.map((f) {
-                    final isAdmin = f.pengirim == 'admin';
-                    return Align(
-                      alignment: isAdmin ? Alignment.centerLeft : Alignment.centerRight,
-                      child: Container(
-                        constraints: const BoxConstraints(maxWidth: 420),
-                        margin: const EdgeInsets.only(bottom: AppSpacing.md),
-                        padding: const EdgeInsets.all(AppSpacing.md),
-                        decoration: BoxDecoration(
-                          color: isAdmin ? AppColors.primary.withValues(alpha: 0.08) : AppColors.scaffoldLight,
-                          borderRadius: AppRadius.rMd,
-                          border: Border.all(color: isAdmin ? AppColors.primary.withValues(alpha: 0.2) : (Theme.of(context).dividerTheme.color ?? AppColors.borderLight)),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('${isAdmin ? context.tr('det.byAdmin') : context.tr('det.byYou')} • ${_date(f.createdAt)}',
-                                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: isAdmin ? AppColors.primary : (Theme.of(context).textTheme.bodySmall?.color ?? AppColors.textMutedLight))),
-                            const SizedBox(height: 4),
-                            Text(f.isi, style: const TextStyle(height: 1.5)),
-                          ],
-                        ),
-                      ),
-                    );
-                  }),
-                const SizedBox(height: AppSpacing.sm),
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        controller: _replyCtrl,
-                        minLines: 1,
-                        maxLines: 3,
-                        decoration: InputDecoration(hintText: context.tr('det.replyPlaceholder')),
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    FilledButton(
-                      onPressed: _sending ? null : _sendReply,
-                      child: _sending
-                          ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                          : const Icon(Icons.send_rounded, size: 18),
-                    ),
-                  ],
-                ),
-              ],
+            child: ThreadSection(
+              aspirasiId: widget.id,
+              nis: (context.read<AuthProvider>().profile?['nis'] as String? ?? '').isNotEmpty
+                  ? (context.read<AuthProvider>().profile?['nis'] as String)
+                  : (GoRouterState.of(context).uri.queryParameters['nis'] ?? ''),
+              ownPengirim: 'siswa',
+              replyPengirim: 'siswa',
             ),
           ),
           const SizedBox(height: AppSpacing.xxl),

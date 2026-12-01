@@ -264,8 +264,13 @@ class _NotificationBellState extends State<NotificationBell> {
     if ((nis == null || nis.isEmpty) && role != 'admin') return const SizedBox.shrink();
     return PopupMenuButton<int>(
       tooltip: context.tr('util.notifications'),
-      onSelected: (id) async {
-        final n = _items.where((e) => e.id == id).cast<Notifikasi?>().firstWhere((e) => true, orElse: () => null);
+       onSelected: (id) async {
+         if (id == -1) {
+           await _repo.markAllRead((nis == null || nis.isEmpty) ? null : nis);
+           _load();
+           return;
+         }
+         final n = _items.where((e) => e.id == id).cast<Notifikasi?>().firstWhere((e) => true, orElse: () => null);
         await _repo.markRead(id, (nis == null || nis.isEmpty) ? null : nis);
         if (context.mounted) {
           final aid = n?.aspirasiId;
@@ -282,38 +287,52 @@ class _NotificationBellState extends State<NotificationBell> {
         }
         _load();
       },
-      itemBuilder: (_) {
-        if (_items.isEmpty) {
-          return [
-            PopupMenuItem<int>(
-              enabled: false,
-              child: Text(context.tr('common.noNotifications')),
-            ),
-          ];
-        }
-        return _items.take(8).map((n) {
-          return PopupMenuItem<int>(
-            value: n.id,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(n.dibaca ? Icons.notifications_none : Icons.notifications_active, size: 16, color: n.dibaca ? null : AppColors.primary),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(n.judul, style: TextStyle(fontWeight: n.dibaca ? FontWeight.w500 : FontWeight.w700, fontSize: 13)),
-                      Text(n.isi, style: AppText.caption(context), maxLines: 2, overflow: TextOverflow.ellipsis),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          );
-        }).toList();
-      },
+       itemBuilder: (_) {
+         final items = <PopupMenuEntry<int>>[];
+         if (_items.isNotEmpty) {
+           items.add(PopupMenuItem<int>(
+             value: -1,
+             child: Row(
+               children: [
+                 const Icon(Icons.done_all_rounded, size: 16, color: AppColors.primary),
+                 const SizedBox(width: 8),
+                 Text(context.tr('notif.markAll'), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: AppColors.primary)),
+               ],
+             ),
+           ));
+           items.add(const PopupMenuDivider());
+         }
+         if (_items.isEmpty) {
+           items.add(PopupMenuItem<int>(
+             enabled: false,
+             child: Text(context.tr('common.noNotifications')),
+           ));
+         } else {
+           items.addAll(_items.take(8).map((n) {
+             return PopupMenuItem<int>(
+               value: n.id,
+               child: Row(
+                 crossAxisAlignment: CrossAxisAlignment.start,
+                 children: [
+                   Icon(n.dibaca ? Icons.notifications_none : Icons.notifications_active, size: 16, color: n.dibaca ? null : AppColors.primary),
+                   const SizedBox(width: 8),
+                   Expanded(
+                     child: Column(
+                       crossAxisAlignment: CrossAxisAlignment.start,
+                       mainAxisSize: MainAxisSize.min,
+                       children: [
+                         Text(n.judul, style: TextStyle(fontWeight: n.dibaca ? FontWeight.w500 : FontWeight.w700, fontSize: 13)),
+                         Text(n.isi, style: AppText.caption(context), maxLines: 2, overflow: TextOverflow.ellipsis),
+                       ],
+                     ),
+                   ),
+                 ],
+               ),
+             );
+           }).toList());
+         }
+         return items;
+       },
       child: Stack(
         clipBehavior: Clip.none,
         children: [

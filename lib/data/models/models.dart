@@ -34,6 +34,8 @@ class Aspirasi {
   final String? trackingCode;
   String? namaSiswa;
   String? namaKategori;
+  bool isHelper;
+  String? bantuanStatus;
   Aspirasi({
     required this.id,
     required this.nis,
@@ -52,6 +54,8 @@ class Aspirasi {
     this.trackingCode,
     this.namaSiswa,
     this.namaKategori,
+    this.isHelper = false,
+    this.bantuanStatus,
   });
   factory Aspirasi.fromMap(Map<String, dynamic> m) => Aspirasi(
         id: m['id_aspirasi'],
